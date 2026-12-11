@@ -336,48 +336,88 @@ void mtf_touch(thread uint16_t* list, thread uint* count, uint16_t pair)
     list[0] = pair;
 }
 
+// byte [rank] of the 255-entry recency permutation held as 32 little-endian u64 lanes
+uint8_t dict_order_get(const thread uint64_t* order, uint rank)
+{
+    return (uint8_t)(order[rank >> 3] >> ((rank & 7u) * 8u));
+}
+
+// moves the bytes [0, rank) of the permutation up by one (order[j] = order[j - 1] for j = rank..1):
+// the u64 lanes shift as whole groups with a byte carry between them, so a promotion costs rank / 8
+// + 1 iterations instead of rank. The caller writes order byte 0 afterwards
+void dict_order_shift(thread uint64_t* order, uint rank)
+{
+    uint top = rank >> 3;
+    uint rem = rank & 7u;
+    uint64_t carry = 0;
+
+    for (uint g = 0; g <= top; ++g)
+    {
+        uint64_t cur = order[g];
+        uint64_t shifted;
+
+        if ((g == top) && (rem == 0))
+            shifted = (cur & ~0xFFull) | carry; // only byte 0 receives the carry, the rest stays
+        else
+        {
+            shifted = (cur << 8) | carry;
+            if (g == top) // rem != 0: the top group keeps its bytes above the moved ones
+            {
+                uint64_t low = (rem == 7) ? ~0ull : ((1ull << (8u * (rem + 1))) - 1);
+                shifted = (cur & ~low) | (shifted & low);
+            }
+        }
+
+        order[g] = shifted;
+        carry = cur >> 56;
+    }
+}
+
 // mirror of bc4_dict_touch (third_party/bc_packed.c) without the lookup map: [rank] < BC4_DICT_SIZE
 // promotes the list position (the permutation shifts only), otherwise [new_word] takes a
 // fresh slot (the tail slot is evicted once the list is full). [word] holds the fixed slots,
-// [order] the recency permutation, order[i] = slot of rank i, [count] the valid entries
-void bc4_dict_touch(thread uint8_t* word, thread uint8_t* order, thread uint* count,
+// [order] the recency permutation as 32 little-endian u64 lanes covering the 256 bytes
+// (order byte i = slot of rank i, byte 255 never used), [count] the valid entries
+void bc4_dict_touch(thread uint8_t* word, thread uint64_t* order, thread uint* count,
                     const thread uint8_t* new_word, uint rank)
 {
     if (rank < BC4_DICT_SIZE)
     {
-        uint8_t slot = order[rank];
-        for (uint j = rank; j > 0; --j)
-            order[j] = order[j - 1];
-        order[0] = slot;
+        uint8_t slot = dict_order_get(order, rank);
+        dict_order_shift(order, rank);
+        order[0] = (order[0] & ~0xFFull) | slot;
         return;
     }
 
     uint c = *count;
-    uint slot = (c < BC4_DICT_SIZE) ? c : order[BC4_DICT_SIZE - 1];
+    uint slot = (c < BC4_DICT_SIZE) ? c : dict_order_get(order, BC4_DICT_SIZE - 1);
     for (uint j = 0; j < 6; ++j)
         word[slot * 6 + j] = new_word[j];
-    for (uint j = (c < BC4_DICT_SIZE) ? c : BC4_DICT_SIZE - 1; j > 0; --j)
-        order[j] = order[j - 1];
-    order[0] = (uint8_t)slot;
+    dict_order_shift(order, (c < BC4_DICT_SIZE) ? c : (BC4_DICT_SIZE - 1));
+    order[0] = (order[0] & ~0xFFull) | (uint64_t)slot;
     *count = (c < BC4_DICT_SIZE) ? c + 1 : BC4_DICT_SIZE;
 }
 
 // mirror of bc4_decode_index_payload (third_party/bc_packed.c): the first index with its 8-symbol
-// model, then each index xored with its intra-block prediction
-void bc4_decode_index_payload(thread bit_stream_t* s, const thread model8_t* first_index,
-                              const thread model8_t* index, thread uint8_t* idx)
+// model, then each index xored with its intra-block prediction. The 3-bit indices are packed
+// into the returned 48-bit word as they decode, so the caller needs no intermediate idx[16] array
+uint64_t bc4_decode_index_payload(thread bit_stream_t* s, const thread model8_t* first_index,
+                                  const thread model8_t* index)
 {
-    idx[0] = decode_symbol8(s, first_index);
+    uint64_t v = (uint64_t)decode_symbol8(s, first_index) & 7;
 
     for (uint i = 1; i < 16; ++i)
     {
         // the missing neighbor of the pixel (first row, row start) defaults to 0
-        uint8_t left = ((i & 3) == 0) ? 0 : idx[i - 1];
-        uint8_t top = (i < 4) ? 0 : idx[i - 4];
+        uint8_t left = ((i & 3) == 0) ? 0 : (uint8_t)((v >> (3 * (i - 1))) & 7);
+        uint8_t top = (i < 4) ? 0 : (uint8_t)((v >> (3 * (i - 4))) & 7);
         uint8_t p = ((i & 3) == 0) ? top : left;
 
-        idx[i] = (uint8_t)(p ^ decode_symbol8(s, &index[bc4_index_context(left, top)]));
+        uint8_t sym = (uint8_t)(p ^ decode_symbol8(s, &index[bc4_index_context(left, top)]));
+        v |= ((uint64_t)sym & 7) << (3 * i);
     }
+
+    return v;
 }
 
 void bc4_decode_strip(const device uint8_t* input,
@@ -385,7 +425,7 @@ void bc4_decode_strip(const device uint8_t* input,
                       constant decode_args_t& args,
                       uint3 grid_pos)
 {
-    if ((args.width < 16) || (args.height < 256) || (grid_pos.x >= NUM_STRIPS))
+    if ((args.width < 16) || (args.height < 256) || (args.width & 3) || (args.height & 3) || (grid_pos.x >= NUM_STRIPS))
         return;
 
     const uint strip_id = grid_pos.x;
@@ -496,12 +536,14 @@ void bc4_decode_strip(const device uint8_t* input,
 
     // the MTF list and the index-word dictionary are cleared per tile: one thread decodes one
     // tile, so this is the whole state; the decoder keeps no lookup map (the rank names the
-    // list position directly)
+    // list position directly), the words stay in fixed slots and dict_order[i] is the slot of
+    // rank i, mirroring bc4_dict (third_party/bc_packed.c)
     uint16_t mtf_pair[8];
     uint mtf_count = 0;
 
     thread uint8_t dict_word[BC4_DICT_SIZE][6];
-    thread uint8_t dict_order[BC4_DICT_SIZE];
+    // the recency permutation as 32 little-endian u64 lanes: 256 bytes cover the 255 slots
+    thread uint64_t dict_order[32];
     thread uint dict_count = 0;
 
     const tile_bounds tb = tile_bounds_get(strip_id, width_blocks, height_blocks);
@@ -521,7 +563,7 @@ void bc4_decode_strip(const device uint8_t* input,
             const uint64_t block_index = (uint64_t)y * width_blocks + zigzag_x;
 
             device uint8_t* b = output + block_index * 8;
-            uint8_t idx[16];
+            uint64_t v;
 
             if (!first_row)
             {
@@ -577,8 +619,11 @@ void bc4_decode_strip(const device uint8_t* input,
             // to all 16
             if ((e[0] == e[1]) && flat_mode)
             {
-                for (uint i = 0; i < 16; ++i)
-                    idx[i] = flat_value;
+                // the value replicated in all 16 three-bit fields: 0x249249 replicates it in
+                // eight fields, the second copy shifts it up. No 64-bit multiply here: it
+                // crashes the Metal backend compiler
+                uint32_t flat24 = flat_value * 0x249249u;
+                v = (uint64_t)flat24 | ((uint64_t)flat24 << 24);
             }
             else if (dict_enable)
             {
@@ -586,42 +631,35 @@ void bc4_decode_strip(const device uint8_t* input,
 
                 if (rank < BC4_DICT_SIZE)
                 {
-                    const thread uint8_t* w = &dict_word[dict_order[rank]][0];
-                    uint64_t wv = 0;
+                    // the entry's three-bit fields tile the word: the packed word is the entry
+                    // itself, no per-index expansion and repack
+                    const thread uint8_t* w = &dict_word[dict_order_get(&dict_order[0], rank)][0];
+                    v = 0;
                     for (uint j = 0; j < 6; ++j)
-                        wv |= ((uint64_t)w[j]) << (8 * j);
-                    for (uint i = 0; i < 16; ++i)
-                        idx[i] = (uint8_t)((wv >> (3 * i)) & 7);
+                        v |= ((uint64_t)w[j]) << (8 * j);
 
                     bc4_dict_touch(&dict_word[0][0], &dict_order[0], &dict_count, w, rank);
                 }
                 else
                 {
-                    bc4_decode_index_payload(&compressed_stream, &first_index, &index[0], idx);
+                    v = bc4_decode_index_payload(&compressed_stream, &first_index, &index[0]);
 
                     thread uint8_t w[6];
-                    uint64_t wv = 0;
-                    for (uint i = 0; i < 16; ++i)
-                        wv |= ((uint64_t)idx[i] & 7) << (3 * i);
                     for (uint j = 0; j < 6; ++j)
-                        w[j] = (uint8_t)(wv >> (8 * j));
+                        w[j] = (uint8_t)(v >> (8 * j));
 
                     bc4_dict_touch(&dict_word[0][0], &dict_order[0], &dict_count, w, BC4_DICT_SIZE);
                 }
             }
             else
             {
-                bc4_decode_index_payload(&compressed_stream, &first_index, &index[0], idx);
+                v = bc4_decode_index_payload(&compressed_stream, &first_index, &index[0]);
             }
 
-            // the standard block: two endpoints + the 48-bit little-endian index field, as two aligned u32 words
-            uint64_t v = 0;
-            for (uint i = 0; i < 16; ++i)
-                v |= ((uint64_t)idx[i] & 7) << (3 * i);
-
-            device uint32_t* p32 = (device uint32_t*)b;
-            p32[0] = (uint32_t)e[0] | ((uint32_t)e[1] << 8) | ((uint32_t)v << 16);
-            p32[1] = (uint32_t)(v >> 16);
+            // the standard block: two endpoints + the 48-bit little-endian index field, as one aligned u64
+            uint32_t lo32 = (uint32_t)e[0] | ((uint32_t)e[1] << 8) | ((uint32_t)v << 16);
+            uint32_t hi32 = (uint32_t)(v >> 16);
+            *(device uint64_t*)b = (uint64_t)lo32 | ((uint64_t)hi32 << 32);
 
             if (!first_row)
             {

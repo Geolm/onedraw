@@ -86,14 +86,37 @@ typedef struct le_model
 } le_model;
 
 //-----------------------------------------------------------------------------------------------------------------------------
-// pull bytes into the reservoir until it's full enough for any standard read
+// pull bytes into the reservoir until it's full enough for any standard read. The byte sequence is
+// the one of a byte-at-a-time refill (same count, same order, same stop condition, so a corrupted
+// stream overruns identically), fetched 4 bytes at a time while at least 4 remain
 static inline void le_refill(le_stream* s)
 {
     while (s->bits_available <= 56 && s->position < s->size)
     {
-        s->bit_reservoir |= ((uint64_t)s->buffer[s->position]) << s->bits_available;
-        s->bits_available += 8;
-        s->position++;
+        // bytes the byte-at-a-time loop would add before bits_available exceeds 56, clamped to the buffer;
+        // bits_available + 8 * take <= 64 holds by the take formula, the reservoir never overflows
+        uint32_t take = ((uint32_t)(56 - s->bits_available) >> 3) + 1;
+        uint32_t have = (uint32_t)(s->size - s->position);
+        if (take > have)
+            take = have;
+
+        while (take >= 4)
+        {
+            uint32_t word;
+            memcpy(&word, &s->buffer[s->position], sizeof(word));
+            s->bit_reservoir |= (uint64_t)word << s->bits_available;
+            s->bits_available += 32;
+            s->position += 4;
+            take -= 4;
+        }
+
+        while (take > 0)
+        {
+            s->bit_reservoir |= ((uint64_t)s->buffer[s->position]) << s->bits_available;
+            s->bits_available += 8;
+            s->position++;
+            take--;
+        }
     }
 }
 
@@ -175,6 +198,11 @@ static inline void le_begin_decode(le_stream* s)
 //-----------------------------------------------------------------------------------------------------------------------------
 static inline void le_write_bits(le_stream* s, uint64_t data, uint8_t num_bits)
 {
+    // past an overrun the reservoir is frozen: without this guard bits_available would grow
+    // without bound and the shift below would be undefined
+    if (s->status != LE_OK)
+        return;
+
     s->bit_reservoir |= (data & ((1ULL << num_bits) - 1ULL)) << s->bits_available;
     s->bits_available += num_bits;
     if (s->bits_available >= 32)
@@ -184,6 +212,9 @@ static inline void le_write_bits(le_stream* s, uint64_t data, uint8_t num_bits)
 //-----------------------------------------------------------------------------------------------------------------------------
 static inline void le_write_byte(le_stream* s, uint8_t value)
 {
+    if (s->status != LE_OK)
+        return;
+
     s->bit_reservoir |= ((uint64_t)value << s->bits_available);
     s->bits_available += 8;
     if (s->bits_available >= 32)
@@ -387,7 +418,8 @@ static inline uint8_t rice_decode(le_stream *s, uint8_t k, uint8_t q_escape)
 
     if (q >= q_limit)
     {
-        if (s->bits_available < (q_limit + 1)) 
+        // bound the shift: a crafted q_escape could reach 64
+        if ((q_limit + 1) >= 64 || s->bits_available < (q_limit + 1))
         {
             s->status = LE_BUFFER_OVERRUN;
             return 0;
@@ -398,7 +430,8 @@ static inline uint8_t rice_decode(le_stream *s, uint8_t k, uint8_t q_escape)
     }
 
     uint32_t total_bits = q + 1 + k;
-    if (s->bits_available < total_bits) 
+    // bound the shift: a crafted q / k pair could reach 64
+    if ((total_bits >= 64) || (s->bits_available < total_bits))
     {
         s->status = LE_BUFFER_OVERRUN;
         return 0;
@@ -1102,11 +1135,19 @@ void build_top_table(hashmap_entry* hashmap, const void* input, uint32_t num_blo
         hashmap[i].count = 0;
 
     // insert all blocks indices in the hashmap
+    uint32_t occupied = 0;
     for(uint32_t i=0; i<num_blocks; ++i)
     {
         const bc1_block* b = (const bc1_block*) input + i * block_stride;
 
+        // a full table leaves no empty slot for the probe chain to stop at: skip the new
+        // words, they simply never become top-table candidates
+        if (occupied == HASHMAP_SIZE)
+            continue;
+
         uint32_t index = hashmap_find(hashmap, HASHMAP_SIZE, b->indices);
+        if (hashmap[index].count == 0)
+            occupied++;
         hashmap[index].key = b->indices;
         hashmap[index].count++;
     }
@@ -1338,7 +1379,7 @@ void init_static_models(bcp_context* ctx, const void* input, uint32_t width_bloc
                 if (current->color[0] == current->color[1])
                 {
                     const uint8_t value = (uint8_t)(current->indices & 3);
-                    if (current->indices != (uint32_t)value * 0x11111111u)
+                    if (current->indices != (uint32_t)value * 0x55555555u)
                         non_uniform_flat = true;
                     if (!flat_block)
                         flat_value = value;
@@ -1414,14 +1455,14 @@ void init_static_models(bcp_context* ctx, const void* input, uint32_t width_bloc
                 if (use_top && y > tb.y0)
                     color_reference = (const bc1_block*) input + ((y - 1) * width_blocks + zigzag_x) * block_stride;
 
+                // a miss adds nothing: pass A already weighed every block, the enabled-strip
+                // subtraction below removes the matched deltas from that set
                 if (color_dict_match(&dict, position, color_pair(current)) > 0)
                 {
                     // a match: the flag + reference replaces the six deltas, weigh the two
                     savings += (int64_t)color_delta_cost(ctx, current, color_reference) - color_ref_bits(position);
                     color_hists_add(&matched, current, color_reference);
                 }
-                else
-                    color_hists_add(&hist, current, color_reference);
 
                 dict.entry[position & COLOR_DICT_MASK] = color_pair(current);
                 previous = *current;
@@ -1533,7 +1574,8 @@ static inline uint8_t delta_decode_wrap(uint8_t prev, uint8_t delta)
 // the missing neighbor defaulting to 0
 static inline uint8_t bc4_index_context(uint8_t left, uint8_t top)
 {
-    return (uint8_t)(left * BC4_INDEX_DIM + top);
+    // the mask keeps a crafted stream alphabet (values above 7) inside the 64-entry model row
+    return (uint8_t)((left & 7) * BC4_INDEX_DIM + (top & 7));
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------
@@ -1754,10 +1796,10 @@ typedef struct bc4_hists
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
-static void bc4_init_models(bcp_context* ctx, const void* image, uint32_t width_blocks, uint32_t height_blocks, uint32_t num_strips, uint32_t num_channels, uint32_t block_stride)
+static bool bc4_init_models(bcp_context* ctx, const void* image, uint32_t width_blocks, uint32_t height_blocks, uint32_t num_strips, uint32_t num_channels, uint32_t block_stride)
 {
     if (!hashmap_ensure(ctx, (uint32_t)BCP_MAX_CHANNELS * BC4_DICT_MAP_SIZE))
-        return;
+        return false;
 
     bc4_hists hist[BCP_MAX_CHANNELS] = { 0 };
     uint32_t esc_hist[BCP_MAX_CHANNELS][2][256] = { 0 }; // endpoint deltas of the MTF-escaped blocks
@@ -2053,6 +2095,8 @@ static void bc4_init_models(bcp_context* ctx, const void* image, uint32_t width_
         if (ctx->bc4_dict_enable[c] == 0)
             le_static_model_init(&ctx->bc4_dict_rank_model[c], NULL, BC4_DICT_SIZE + 1); // no tile enabled: a dummy 1-symbol model, never used
     }
+
+    return true;
 }
 #if defined(__GNUC__) && !defined(__clang__)
 #pragma GCC diagnostic pop
@@ -2102,7 +2146,8 @@ static inline void bc4_decode_index_payload(le_stream* s, le_model* first_index,
 #endif
 static size_t bcp_compress_bc45(bcp_context* ctx, const void* image, uint32_t width, uint32_t height, uint8_t* output, size_t output_length, uint32_t* num_strips, uint32_t num_channels, uint32_t block_stride)
 {
-    if ((width < 16) || (height < 256) || !image || !ctx || !output || !num_strips || (num_channels < 1) || (num_channels > BCP_MAX_CHANNELS))
+    if ((width < 16) || (height < 256) || (width & 3) || (height & 3) || !image || !ctx || !output ||
+        !num_strips || (num_channels < 1) || (num_channels > BCP_MAX_CHANNELS))
         return 0;
 
     *num_strips = 64;   // for now, could depend on the resolution in the future
@@ -2110,7 +2155,8 @@ static size_t bcp_compress_bc45(bcp_context* ctx, const void* image, uint32_t wi
     const uint32_t height_blocks = height / 4;
     const uint32_t width_blocks = width / 4;
 
-    bc4_init_models(ctx, image, width_blocks, height_blocks, *num_strips, num_channels, block_stride);
+    if (!bc4_init_models(ctx, image, width_blocks, height_blocks, *num_strips, num_channels, block_stride))
+        return 0;
 
     byte_stream stream = {.buffer = output, .length = output_length, .pos = 0};
 
@@ -2305,13 +2351,17 @@ static size_t bcp_compress_bc45(bcp_context* ctx, const void* image, uint32_t wi
         }
 
         size_t strip_size = le_end_encode(&compressed_stream);
-        assert(strip_size < 262144); // if it happens, there is a problem somewhere else
 
         stream.pos += strip_size;
 
         stream_align(&stream, sizeof(uint32_t));
 
         if (compressed_stream.status == LE_BUFFER_OVERRUN)
+            return 0;
+
+        // the uint16 offset delta cannot represent 65536 dwords or more: fail cleanly rather
+        // than truncate, a corrupt offset table would decode to garbage while looking valid
+        if ((stream.pos - previous_offset) > 65535 * sizeof(uint32_t))
             return 0;
     }
 
@@ -2326,7 +2376,8 @@ static size_t bcp_compress_bc45(bcp_context* ctx, const void* image, uint32_t wi
 // references (top / top_previous) are read back from [output], which holds the decoded rows
 static bool bcp_decompress_bc45(bcp_context* ctx, const void* input, size_t input_length, uint32_t width, uint32_t height, uint32_t num_strips, void* output, uint32_t strip_index, uint32_t num_channels, uint32_t block_stride)
 {
-    if ((width < 16) || (height < 256) || !input || !ctx || !output || (num_strips == 0) || (strip_index >= num_strips) || (num_channels < 1) || (num_channels > BCP_MAX_CHANNELS))
+    if ((width < 16) || (height < 256) || (width & 3) || (height & 3) || !input || !ctx || !output ||
+        (num_strips == 0) || (strip_index >= num_strips) || (num_channels < 1) || (num_channels > BCP_MAX_CHANNELS))
         return false;
 
     const uint32_t height_blocks = height / 4;
@@ -2394,7 +2445,8 @@ static bool bcp_decompress_bc45(bcp_context* ctx, const void* input, size_t inpu
     for(uint32_t i=0; i<strip_index; ++i)
         strip_offset += (size_t)strips_offset_array[i] * sizeof(uint32_t);
 
-    assert(stream.length > strip_offset);
+    if (strip_offset >= stream.length)
+        return false;
 
     le_stream compressed_stream;
     le_init(&compressed_stream, &stream.buffer[strip_offset], stream.length - strip_offset);
@@ -2533,7 +2585,10 @@ static bool bcp_decompress_bc45(bcp_context* ctx, const void* input, size_t inpu
 //-----------------------------------------------------------------------------------------------------------------------------
 bcp_context* bcp_init(bcp_mem_interface* user_mem)
 {
-    bcp_mem_interface mem = (user_mem) ? *user_mem : default_allocator();
+    bcp_mem_interface mem = default_allocator();
+
+    if ((user_mem != NULL) && (user_mem->malloc_fn != NULL) && (user_mem->realloc_fn != NULL) && (user_mem->free_fn != NULL))
+        mem = *user_mem;
 
     bcp_context* ctx = mem.malloc_fn(sizeof(bcp_context), mem.user);
     if (ctx == NULL)
@@ -2547,10 +2602,13 @@ bcp_context* bcp_init(bcp_mem_interface* user_mem)
 //-----------------------------------------------------------------------------------------------------------------------------
 size_t packed_bc1_maxsize(uint32_t width, uint32_t height)
 {
-    // very rough. the +4 covers the worst-case header growth of the flat-index mode byte: it is written
-    // right after the top-table size, before the 4-byte align, so the header can grow by up to the
-    // 4-byte alignment quantum
-    return (width/4) * (height/4) * 2 * sizeof(bc1_block) + 4;
+    // worst-case header in bytes: the color models at their max rank tables (16 of 3 + 128,
+    // the two uncontexted endpoint-0 green slots always save the dummy 3 + 1 model), the
+    // reference / difference models of 3 + 256, the mask model of 3 + 16, the size + mode
+    // bytes (2), the alignment paddings (3 + 1 + 3), the seed + predictor + dict-enable words
+    // (20), the full top table (1024) and the 63 strip offsets (126):
+    // 16 * 131 + 2 * 4 + 2 * 259 + 19 + 2 + 7 + 20 + 1024 + 126 = 3820
+    return (width/4) * (height/4) * 2 * sizeof(bc1_block) + 3820;
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------
@@ -2558,7 +2616,7 @@ size_t packed_bc1_maxsize(uint32_t width, uint32_t height)
 // 2 for the color half of a BC3 grid (see bcp_compress_bc3)
 static size_t bcp_compress_bc1_impl(bcp_context* ctx, const void* bc1_image, uint32_t block_stride, uint32_t width, uint32_t height, uint8_t* output, size_t output_length, uint32_t* num_strips)
 {
-    if (width < 16 || height < 256 || !bc1_image || !ctx || !output || !num_strips)
+    if (width < 16 || height < 256 || (width & 3) || (height & 3) || !bc1_image || !ctx || !output || !num_strips)
         return 0;
 
     *num_strips = 64;   // for now, could depend on the resolution in the future
@@ -2735,13 +2793,17 @@ static size_t bcp_compress_bc1_impl(bcp_context* ctx, const void* bc1_image, uin
         }
 
         size_t strip_size = le_end_encode(&compressed_stream);
-        assert(strip_size < 262144); // if it happens, there is a problem somewhere else
 
         stream.pos += strip_size;
 
         stream_align(&stream, sizeof(uint32_t));
 
         if (compressed_stream.status == LE_BUFFER_OVERRUN)
+            return 0;
+
+        // the uint16 offset delta cannot represent 65536 dwords or more: fail cleanly rather
+        // than truncate, a corrupt offset table would decode to garbage while looking valid
+        if ((stream.pos - previous_offset) > 65535 * sizeof(uint32_t))
             return 0;
     }
 
@@ -2759,7 +2821,7 @@ size_t bcp_compress_bc1(bcp_context* ctx, const void* bc1_image, uint32_t width,
 // 2 for the color half of a BC3 grid (see bcp_decompress_bc3)
 static bool bcp_decompress_bc1_impl(bcp_context* ctx, const void* input, size_t input_length, uint32_t width, uint32_t height, uint32_t num_strips, void* output, uint32_t strip_index, uint32_t block_stride)
 {
-    if (width < 16 || height < 256 || !input || !ctx || !output || strip_index >= num_strips)
+    if (width < 16 || height < 256 || (width & 3) || (height & 3) || !input || !ctx || !output || strip_index >= num_strips)
         return false;
 
     const uint32_t height_blocks = height / 4;
@@ -2811,6 +2873,9 @@ static bool bcp_decompress_bc1_impl(bcp_context* ctx, const void* input, size_t 
     for(uint32_t j=0; j<8; ++j)
         ctx->strip_dict_enable |= (uint64_t)stream.buffer[stream.pos++] << (j*8);
 
+    if (stream.pos + ctx->top_table_size * sizeof(uint32_t) > stream.length)
+        return false;
+
     for(uint32_t i=0; i<ctx->top_table_size; ++i)
     {
         ctx->top_table[i] = 0;
@@ -2837,12 +2902,13 @@ static bool bcp_decompress_bc1_impl(bcp_context* ctx, const void* input, size_t 
     for(uint32_t i=0; i<strip_index; ++i)
         strip_offset += strips_offset_array[i] * sizeof(uint32_t);
 
-    assert(stream.length > strip_offset);
+    if (strip_offset >= stream.length)
+        return false;
 
     le_stream compressed_stream;
     le_init(&compressed_stream, &stream.buffer[strip_offset], stream.length - strip_offset);
     le_begin_decode(&compressed_stream);
-    
+
     bc1_block previous;
     unpack_strip_seed(ctx->strip_seed, &previous);
     color_dict dict;
@@ -2916,7 +2982,7 @@ static bool bcp_decompress_bc1_impl(bcp_context* ctx, const void* input, size_t 
             // the full reference + mask + differences
             const bool flat = (current->color[0] == current->color[1]);
             if (flat && ctx->bc1_index_mode)
-                current->indices = (uint32_t)ctx->bc1_index_value * 0x11111111u;
+                current->indices = (uint32_t)ctx->bc1_index_value * 0x55555555u;
             else
             {
                 uint32_t reference = le_decode_symbol(&compressed_stream, &ctx->table_reference_model);
@@ -2947,15 +3013,19 @@ bool bcp_decompress_bc1(bcp_context* ctx, const void* input, size_t input_length
 //-----------------------------------------------------------------------------------------------------------------------------
 size_t packed_bc4_maxsize(uint32_t width, uint32_t height)
 {
-    // very rough: 2x the standard BC4 block size, the BC1 convention. the +296 covers the worst-case
-    // header growth: the three per-channel model slots (MTF-8 3 + 9, first-index 3 + 8, dictionary
-    // rank 3 + 256 bytes), the header byte, the 4-byte align and the 8-byte dictionary tile word
-    return (width/4) * (height/4) * 2 * sizeof(bc4_block) + 296;
+    // worst-case header in bytes: the 2 endpoint models of 3 + 256, the MTF-8 model of 3 + 9,
+    // the first-index model of 3 + 8, the dictionary rank model of 3 + 256, the 64 index models
+    // of 3 + 8, the 2 seed bytes, the header byte, the alignment paddings (3 + 1 + 3), the
+    // 8-byte dictionary tile word and the 63 strip offsets (126):
+    // 2 * 259 + 12 + 11 + 259 + 64 * 11 + 2 + 1 + 7 + 8 + 126 = 1648
+    return (width/4) * (height/4) * 2 * sizeof(bc4_block) + 1648;
 }
 
 //-----------------------------------------------------------------------------------------------------------------------------
 size_t packed_bc5_maxsize(uint32_t width, uint32_t height)
 {
+    // 2 channels: the exact BC5 worst-case header (3163) stays below 2x the BC4 one, so the
+    // doubling keeps a valid bound
     return 2 * packed_bc4_maxsize(width, height);
 }
 
@@ -3054,6 +3124,9 @@ bool bcp_decompress_bc3(bcp_context* ctx, const void* input, size_t input_length
 //-----------------------------------------------------------------------------------------------------------------------------
 void bcp_terminate(bcp_context* ctx)
 {
+    if (ctx == NULL)
+        return;
+
     bcp_mem_interface mem = ctx->mem;
 
     mem.free_fn(ctx->hashmap, mem.user);

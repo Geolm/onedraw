@@ -13,6 +13,7 @@
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
 
+#define VMEM_IMPLEMENTATION
 #include "vmem.h"
 
 #define FLAG_IMPLEMENTATION
