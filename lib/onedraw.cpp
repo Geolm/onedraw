@@ -876,7 +876,7 @@ void od_bin_commands(struct onedraw* r)
     args->clips = (clip_shape*) r->commands.clipshapes_buffer.GetBuffer(r->stats.frame_index)->gpuAddress();
     args->glyphs = (font_char*) r->font.glyphs->gpuAddress();
     args->font = r->font.texture->gpuResourceID()._impl;
-    args->atlas = r->rasterizer.atlas->gpuResourceID()._impl;
+    args->atlas = r->rasterizer.atlas != nullptr ? r->rasterizer.atlas->gpuResourceID()._impl : 0;
     args->max_chunks = MAX_NODE_CHUNKS;
     args->num_commands = r->commands.count;
     args->num_tile_height = r->tiles.num_height;
