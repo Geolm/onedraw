@@ -95,3 +95,74 @@ differ, max delta 202), but a blit with the explicit `(width/4)*8` pitch uploads
 grid bit-identical. The upload is now a single gpu→gpu command buffer (decode compute + blit,
 ordered by the queue) with no CPU readback of the decoded data; the `waitUntilCompleted` is
 kept so the init sees a finished texture and can log a failed decode.
+
+## Mimicking a painted tile map with odscene: PSNR 30 dB is out of reach at the draw-data budget
+
+Goal: reproduce `mockup.png` (1024x1024 flat-color map: brick border, 12x12 sand tiles, trees,
+rocks, water, framed arrow/sign tiles) with `odscene` at >= 30 dB PSNR.
+
+A shape-level scene (border + per-tile colors + decoration components as boxes/discs) reached
+~24.5 dB, but the scene was 59k commands and the library silently dropped the tail: each frame is
+budgeted by `MAX_DRAWDATA` (`MAX_COMMANDS * 4` floats, 6 per solid box, 3 per disc), so the real
+ceiling is ~43k boxes / 87k discs, and overflow only logs "out of draw commands ... expect
+graphical artefacts". A brute-force raster scene (aligned color cells for border, tiles,
+decorations and 1-2 px outlines) fits the budget (43.5k commands, 237k floats, no drops) and
+scores 23.7 dB.
+
+Goal not met: the remaining mse concentrates in 1-2 px outlines, tile bevels and anti-aliased
+edges, which need more primitives than one frame can hold. The only lever left is raising
+`MAX_DRAWDATA`, a library change that was not approved.
+
+Lesson: before trusting a PSNR on a large scene, grep the run log for "out of draw commands" -
+dropped commands degrade the score silently. And flat-primitive scenes should stay shape-level
+(the smiley example), not raster brute force: the PSNR ceiling of a painted image is set
+by line-level detail, not by color accuracy.
+
+## Mimicking the 13 Nintendo wordmarks with odscene text: fonts cap at 12 dB, contour tracing reaches 25 dB
+
+Goal: reproduce `tool/examples/nintendo_logos.png` (13 logos, 2768x3354) as a scene and score it
+with PSNR.
+
+The first attempt used `text` commands, the only letter-drawing primitive: 12.21 dB. The baked
+fonts (regular/bold/italic/mono) match none of the proprietary wordmarks, so every glyph edge is
+a mismatch - the ceiling is set by the typeface shape, not by placement or color.
+
+The second attempt traces the reference instead: quantize the ink into 24-level color cells, keep
+the thick ones as solid fills (two 3x3 erosions kill the 1-3 px anti-aliasing rings), assign every
+ink pixel to its nearest solid color, trace outer contours and holes per color with
+approxPolyDP (epsilon 2.0, 255-vertex cap), emit them as polygons, and approximate the
+anti-aliased fringe with two dilated ring layers in the measured blend colors. Holes re-punch the
+counters and the interiors of ring-shaped masks.
+
+Result: 25.21 dB overall, 15-30 dB per logo, ink IoU 0.85-1.00 - every logo recognizable with
+correct geometry and colors.
+
+Lesson: when the target typeface is not in the font bank, tracing contours beats text commands by
+13 dB. Even with exact geometry, flat polygons cap around 25-30 dB against an anti-aliased raster:
+the residual is the fringe gradient and 1-2 px edge offsets on thin strokes (the worst logo, GBA
+at 15 dB, is the one with the most 5-8 px outlines). And filling traced masks with external
+contours only turns every ring (border, outline, letter counter) into a solid slab - the GBA border
+rendered as a solid blue rectangle at 7 dB until holes were emitted unconditionally.
+
+## Switch logo S: four stroke/silhouette models, IoU is not the whole story
+
+Goal: match the S of the `switch_logo` SWITCH wordmark (24.8 px stroke on a 124 px cap) with the
+fewest legal primitives.
+
+| model | fit | outcome |
+|---|---|---|
+| two arcs | IoU 0.68 | round terminals, counters not modelled, 10.1 dB |
+| five strokes (bar + arc + diagonal + arc + bar) | IoU 0.84 | reads as an S, 10.9-11.1 dB |
+| one cubic bezier | IoU 0.52 | too stiff - the path needs two terminal stubs |
+| two cubics joined at the waist | IoU 0.86 | **closes the upper opening**: the swept 24.8 px stroke covers the counter the reference keeps white |
+
+The two-cubic fit wins on IoU yet looks worse than the five-stroke model, because the reference S
+is an open stroke whose upper/lower openings are part of its silhouette - an overlap metric on a
+padded frame does not penalise a stroke body that fills them. The lesson: check negative spaces
+(the S openings) explicitly, and look at the render, not only the score.
+
+Also measured: `oriented_rect` ignores its `roundness` argument in hollow mode (the library feeds
+`thickness` into the roundness slot), so a rounded-rect bowl comes out nearly square - the D bowl
+is built from two lines + two 90 deg arcs instead. And the reference's edge fringe is 7-11 %
+coverage outside the edge, while a 50 %-mix AA twin (the usual trick) paints ~50 %; a half-pixel
+inset of every primitive lands at ~14 % and scores better than either.

@@ -84,3 +84,6 @@ target_link_libraries(headless
     "-framework Metal"
     "-framework Foundation"
 )
+
+# --- odscene tool ---
+add_subdirectory(tool)

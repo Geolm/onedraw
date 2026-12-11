@@ -37,7 +37,7 @@
 
 #define ONEDRAW_MAJOR_VERSION   (3)
 #define ONEDRAW_MINOR_VERSION   (8)
-#define ONEDRAW_PATCH           (4)
+#define ONEDRAW_PATCH           (5)
 
 #define OD_MAX_POLYGON_VERTICES (255)
 
@@ -93,7 +93,7 @@ typedef struct onedraw_def
 
 } onedraw_def;
 
-typedef uint32_t draw_color; // in sRGB color space
+typedef uint32_t draw_color; // in sRGB color space, 0xAABBGGRR
 
 // the four built-in font families, baked at every size of the font bank
 typedef enum od_font

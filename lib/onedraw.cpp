@@ -1101,15 +1101,6 @@ void od_flush(struct onedraw* r, void* drawable)
             atomic_store(&r->stats.binning.last, 0.f);
             atomic_store(&r->stats.rasterization.last, 0.f);
         }
-
-        if (take_screenshot)
-        {
-            MTL::Region region = MTL::Region(r->screenshot.region_x, r->screenshot.region_y,
-                                             r->screenshot.region_width, r->screenshot.region_height);
-            r->screenshot.texture->getBytes(r->screenshot.out_pixels, r->screenshot.region_width * 4, region, 0);
-            r->screenshot.capture_image = false;
-            r->screenshot.out_pixels = nullptr;
-        }
     });
 
     if (take_screenshot)
@@ -1124,9 +1115,19 @@ void od_flush(struct onedraw* r, void* drawable)
     r->command_buffer->commit();
     r->command_buffer->retain();
 
-    // the cpu reads the screenshot pixels when od_end_frame returns, that one frame must be waited on
+    // the cpu reads the screenshot pixels when od_end_frame returns, that one frame must be waited
+    // on, then the readback happens here on this thread : it must not live in the completion
+    // handler, whose block is not guaranteed to have run when waitUntilCompleted returns, and a
+    // late one would race the next frame's od_take_screenshot on the shared screenshot state
     if (take_screenshot)
+    {
         r->command_buffer->waitUntilCompleted();
+        MTL::Region region = MTL::Region(r->screenshot.region_x, r->screenshot.region_y,
+                                         r->screenshot.region_width, r->screenshot.region_height);
+        r->screenshot.texture->getBytes(r->screenshot.out_pixels, r->screenshot.region_width * 4, region, 0);
+        r->screenshot.capture_image = false;
+        r->screenshot.out_pixels = nullptr;
+    }
 
     renderPassDescriptor->release();
 }
