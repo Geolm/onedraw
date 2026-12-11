@@ -36,8 +36,8 @@
 #include <stdbool.h>
 
 #define ONEDRAW_MAJOR_VERSION   (3)
-#define ONEDRAW_MINOR_VERSION   (8)
-#define ONEDRAW_PATCH           (5)
+#define ONEDRAW_MINOR_VERSION   (9)
+#define ONEDRAW_PATCH           (0)
 
 #define OD_MAX_POLYGON_VERTICES (255)
 
@@ -424,6 +424,14 @@ void od_draw_capsule_gradient(struct onedraw* r, float ax, float ay, float bx, f
 //      [ax, bx], [by, cy]      main axis of the ellipse
 //      [width]                 width of the ellipse
 void od_draw_ellipse(struct onedraw* r, float ax, float ay, float bx, float by, float width, draw_color srgb_color);
+
+//-----------------------------------------------------------------------------------------------------------------------------
+// Draws a oriented ellipse, with a radial gradient
+//      [ax, bx], [by, cy]      main axis of the ellipse
+//      [width]                 width of the ellipse
+//      [outter_color]          color on the edge of the ellipse
+//      [inner_color]           color at the center of the ellipse
+void od_draw_ellipse_gradient(struct onedraw* r, float ax, float ay, float bx, float by, float width, draw_color outter_color, draw_color inner_color);
 
 //-----------------------------------------------------------------------------------------------------------------------------
 // Draws a oriented ellipse ring

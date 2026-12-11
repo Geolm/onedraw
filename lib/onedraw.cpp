@@ -1824,28 +1824,31 @@ void od_draw_capsule_gradient(struct onedraw* r, float ax, float ay, float bx, f
 }
 
 //----------------------------------------------------------------------------------------------------------------------------
-void private_draw_ellipse(struct onedraw* r, vec2 p0, vec2 p1, float width, float thickness, enum primitive_fillmode fillmode, draw_color srgb_color)
+void private_draw_ellipse(struct onedraw* r, vec2 p0, vec2 p1, float width, float thickness, enum primitive_fillmode fillmode,
+                          draw_color primary_color, draw_color secondary_color)
 {
     if (vec2_similar(p0, p1, HALF_PIXEL))
         return;
 
     if (width <= HALF_PIXEL)
     {
-        private_draw_oriented_box(r, p0, p1, 0.f, 0.f, 0.f, fill_solid, srgb_color, 0);
+        private_draw_oriented_box(r, p0, p1, 0.f, 0.f, 0.f, (fillmode == fill_gradient) ? fill_gradient : fill_solid, primary_color, secondary_color);
         return;
     }
 
     thickness = float_max(thickness * .5f, 0.f);
 
-    uint32_t num_data = (fillmode == fill_hollow) ? 6 : 5;
+    uint32_t num_data = (fillmode == fill_hollow || fillmode == fill_gradient) ? 6 : 5;
     aabb bb = aabb_from_rounded_obb(p0, p1, width, draw_cmd_aabb_bump(r) + thickness);
 
-    float* data = new_primitive(r, primitive_ellipse, fillmode, 0, srgb_color, num_data, bb);
+    float* data = new_primitive(r, primitive_ellipse, fillmode, 0, primary_color, num_data, bb);
     if (data == nullptr)
         return;
 
     if (fillmode == fill_hollow)
         write_float(data, p0.x, p0.y, p1.x, p1.y, width, thickness);
+    else if (fillmode == fill_gradient)
+        write_float(data, p0.x, p0.y, p1.x, p1.y, width, bitcast_u32_to_float(secondary_color));
     else
         write_float(data, p0.x, p0.y, p1.x, p1.y, width);
 }
@@ -1853,13 +1856,22 @@ void private_draw_ellipse(struct onedraw* r, vec2 p0, vec2 p1, float width, floa
 //----------------------------------------------------------------------------------------------------------------------------
 void od_draw_ellipse(struct onedraw* r, float ax, float ay, float bx, float by, float width, draw_color srgb_color)
 {
-    private_draw_ellipse(r, canvas_xform_pos(r, vec2_set(ax, ay)), canvas_xform_pos(r, vec2_set(bx, by)), canvas_xform_dist(r, width), 0.f, fill_solid, srgb_color);
+    private_draw_ellipse(r, canvas_xform_pos(r, vec2_set(ax, ay)), canvas_xform_pos(r, vec2_set(bx, by)),
+                         canvas_xform_dist(r, width), 0.f, fill_solid, srgb_color, 0);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------
 void od_draw_ellipse_ring(struct onedraw* r, float ax, float ay, float bx, float by, float width, float thickness, draw_color srgb_color)
 {
-    private_draw_ellipse(r, canvas_xform_pos(r, vec2_set(ax, ay)), canvas_xform_pos(r, vec2_set(bx, by)), canvas_xform_dist(r, width), canvas_xform_dist(r, thickness), fill_hollow, srgb_color);
+    private_draw_ellipse(r, canvas_xform_pos(r, vec2_set(ax, ay)), canvas_xform_pos(r, vec2_set(bx, by)),
+                         canvas_xform_dist(r, width), canvas_xform_dist(r, thickness), fill_hollow, srgb_color, 0);
+}
+
+//----------------------------------------------------------------------------------------------------------------------------
+void od_draw_ellipse_gradient(struct onedraw* r, float ax, float ay, float bx, float by, float width, draw_color outter_color, draw_color inner_color)
+{
+    private_draw_ellipse(r, canvas_xform_pos(r, vec2_set(ax, ay)), canvas_xform_pos(r, vec2_set(bx, by)),
+                         canvas_xform_dist(r, width), 0.f, fill_gradient, outter_color, inner_color);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------

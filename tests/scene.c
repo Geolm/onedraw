@@ -264,7 +264,7 @@ void scene_draw(struct onedraw* r, uint32_t frame_count)
     draw_background(r);
 
     slot(0, &cx, &cy, &radius);
-    od_draw_disc_gradient(r, cx, cy, radius, miya_dark_blue, miya_light_blue);
+    od_draw_disc_gradient(r, cx, cy, radius, patch_color_alpha(miya_dark_blue, 224), patch_color_alpha(miya_light_blue, 224));
     od_draw_text(r, cx-radius, cy-radius*1.25f, "disc_gradient", od_font_regular, LABEL_SIZE, miya_brown);
 
     slot(1, &cx, &cy, &radius);
@@ -300,9 +300,9 @@ void scene_draw(struct onedraw* r, uint32_t frame_count)
     od_draw_text(r, cx-radius, cy-radius*1.25f, "triangle_ring", od_font_regular, LABEL_SIZE, miya_brown);
 
     slot(8, &cx, &cy, &radius);
-    od_draw_ellipse(r, cx + cosf(angle) * radius, cy - sinf(angle) * radius, cx - cosf(angle) * radius, cy + sinf(angle) * radius,
-                    radius, patch_color_alpha(miya_yellow, 224));
-    od_draw_text(r, cx-radius, cy-radius*1.25f, "ellipse", od_font_regular, LABEL_SIZE, miya_brown);
+    od_draw_ellipse_gradient(r, cx + cosf(angle) * radius, cy - sinf(angle) * radius, cx - cosf(angle) * radius, cy + sinf(angle) * radius,
+                             radius, patch_color_alpha(miya_red, 224), patch_color_alpha(miya_pink, 224));
+    od_draw_text(r, cx-radius, cy-radius*1.25f, "ellipse_gradient", od_font_regular, LABEL_SIZE, miya_brown);
 
     slot(9, &cx, &cy, &radius);
     od_draw_ellipse_ring(r, cx + cosf(angle) * radius, cy - sinf(angle) * radius, cx - cosf(angle) * radius, cy + sinf(angle) * radius,

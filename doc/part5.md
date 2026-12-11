@@ -38,5 +38,5 @@ Some topics we might explore:
 
 * filtering support for textured quads
 * texture format support for the texture array
-* gradient fills for the remaining shapes (a radial disc and a two-color capsule are supported today)
+* gradient fills for the remaining shapes (a radial disc, a radial ellipse and a two-color capsule are supported today)
 * making the buffer capacities configurable to bring the fixed overhead down

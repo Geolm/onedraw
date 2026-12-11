@@ -95,13 +95,19 @@ static inline float sd_ellipse(float2 p, float2 e)
 }
 
 //-----------------------------------------------------------------------------
-static inline float sd_oriented_ellipse(float2 position, float2 a, float2 b, float width)
+static inline float2 oriented_ellipse_boxspace(float2 position, float2 a, float2 b)
 {
     float height = length(b-a);
     float2 axis = (b-a)/height;
     float2 position_translated = (position-(a+b)*.5f);
-    float2 position_boxspace = float2x2(axis.x,-axis.y, axis.y, axis.x)*position_translated;
-    return sd_ellipse(position_boxspace, float2(height * .5f, width * .5f));
+    return float2x2(axis.x,-axis.y, axis.y, axis.x)*position_translated;
+}
+
+//-----------------------------------------------------------------------------
+static inline float sd_oriented_ellipse(float2 position, float2 a, float2 b, float width)
+{
+    float height = length(b-a);
+    return sd_ellipse(oriented_ellipse_boxspace(position, a, b), float2(height * .5f, width * .5f));
 }
 
 //-----------------------------------------------------------------------------
@@ -361,6 +367,14 @@ fragment half4 tile_fs(vs_out in [[stage_in]],
                     distance = sd_oriented_ellipse(in.pos.xy, p0, p1, data[4]);
                     if (fillmode == fill_hollow)
                         distance = abs(distance) - data[5];
+                    else if (fillmode == fill_gradient)
+                    {
+                        uint32_t packed_color = as_type<uint>(data[5]);
+                        half4 inner_color = unpack_unorm4x8_srgb_to_half(packed_color);
+                        float2 local = oriented_ellipse_boxspace(in.pos.xy, p0, p1);
+                        float2 semi = float2(length(p1 - p0) * .5f, data[4] * .5f);
+                        cmd_color = mix(inner_color, cmd_color, saturate(length(local / semi)));
+                    }
                     break;
                 }
                 case primitive_aabox:
