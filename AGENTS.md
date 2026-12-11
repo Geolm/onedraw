@@ -83,6 +83,7 @@ Always apply the highest applicable version increment. Never increment more than
 
 - Don't create a branch without permission
 - Don't submit code without permission
+- Always write one-liner commit message.
 
 ## Completion
 
