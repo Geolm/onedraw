@@ -37,7 +37,7 @@
 
 #define ONEDRAW_MAJOR_VERSION   (3)
 #define ONEDRAW_MINOR_VERSION   (9)
-#define ONEDRAW_PATCH           (0)
+#define ONEDRAW_PATCH           (1)
 
 #define OD_MAX_POLYGON_VERTICES (255)
 
@@ -207,8 +207,9 @@ void od_resize(struct onedraw* r, uint32_t width, uint32_t height);
 //
 // * If [width]/[height] does not match the framebuffer aspect ratio, [height] is recomputed as
 // [width] * framebuffer_height / framebuffer_width (the width is kept) so the scale stays uniform.
-// * The canvas takes effect at the next od_begin_frame() : like the font scale, it is a per-frame
-// parameter and must not change between begin/end frame.
+// * The canvas transform is baked into each command at record time, so a change takes effect
+// immediately for every following draw call : the canvas can be switched inside a frame, each
+// space applying only to the commands recorded under it.
 // * Clip shapes have one push variant per space : od_push_cliprect()/_rounded and
 // od_push_clipdisc() take framebuffer pixels (like scissor rects in any graphics API),
 // od_canvas_cliprect()/_rounded and od_canvas_clipdisc() are mapped by the canvas transform so

@@ -2634,6 +2634,9 @@ void od_set_canvas(struct onedraw* r, float x, float y, float width, float heigh
         r->canvas.height = expected_height;
         od_log(r, "od_set_canvas : height adjusted to %f to match the framebuffer ratio", expected_height);
     }
+
+    // od_begin_frame alone would leave a mid-frame canvas change drawing at the previous scale
+    r->canvas.scale = (float)r->rasterizer.width / r->canvas.width;
 }
 
 //----------------------------------------------------------------------------------------------------------------------------
