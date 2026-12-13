@@ -1,6 +1,6 @@
 # perf_log
 
-Profiling is done on a mac studio m2 max 32gb with 30 cores gpu, 2560x1440
+Profiling is done on a mac studio m2 max 32gb with 30 cores gpu, 1280x720
 
 ## version 2.2.3
 
@@ -89,3 +89,13 @@ gpu memory : 24260 kb (peak num commands : 2025)
 ### cache
 gpu time (last 3008 frames) : 0.27 ms (binning 0.21 ms, rasterization 0.06 ms)
 gpu memory : 28100 kb (peak num commands : 2025)
+
+## version 3.9.1
+
+### no cache
+gpu time (last 3560 frames) : 0.54 ms (binning 0.24 ms, rasterization 0.30 ms)
+gpu memory : 24260 kb (peak num commands : 2192)
+
+### cache
+gpu time (last 2295 frames) : 0.27 ms (binning 0.21 ms, rasterization 0.06 ms)
+gpu memory : 28100 kb (peak num commands : 2192)
