@@ -12,7 +12,7 @@ Instead, the library remains a **single C++ source file** to add to your build s
 ### What are the by-design limits of the renderer?
 We support up to :
 * 65536 draw commands (including begin/end group)
-* 256 clip shapes (rect, rounded rect, disc)
+* 256 clip shapes (rect, rounded rect, disc — in screen space or in canvas space, with `od_push_clip*()` and `od_canvas_clip*()` sharing the same 256-shape budget)
 * max viewport resolution of 4096x4096
 * 256 slices texture array
 
@@ -22,7 +22,7 @@ Coordinates are expressed in pixels, with the x-axis increasing to the right and
 
 ![Coordinate system](coordinates.svg)
 
-The origin `(0, 0)` is the **top-left** corner of the back buffer. There is no internal transform — a shape drawn at `(10, 10)` appears 10 pixels from the left and 10 pixels from the top.
+The origin `(0, 0)` is the **top-left** corner of the back buffer. There is no internal transform by default — a shape drawn at `(10, 10)` appears 10 pixels from the left and 10 pixels from the top. If you set a [canvas](canvas.md), every position and distance is mapped through it before reaching the renderer.
 
 ### Does the library cull objects?
 

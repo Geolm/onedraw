@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
 """Regenerates the doc/ SVG diagrams that describe the current renderer.
 
-Run from the project root:  .docgen/venv/bin/python doc/gen_diagrams.py
-The diagrams are plain SVG (no dependencies), styled after doc/coordinates.svg.
+Run from the project root:  ~/.venvs/agent-python/bin/python doc/gen_diagrams.py
+The diagrams are plain SVG, drawn with matplotlib.
 """
+import math
 import os
 
-FONT = "Helvetica, Arial, sans-serif"
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Circle, FancyArrowPatch, PathPatch
+from matplotlib.path import Path
 
-# palette (matches the old chart pngs / coordinates.svg)
 INK = "#1E293B"
 MUTED = "#64748B"
 CARD = "#F8FAFC"
 BORDER = "#E2E8F0"
+WHITE = "#FFFFFF"
+
 PALETTE = {
     "purple": ("#7B72E3", "#E9E6FB"),
     "blue":   ("#3D6BD1", "#DBEAFE"),
@@ -23,119 +29,149 @@ PALETTE = {
     "grey":   ("#64748B", "#EEF1F5"),
 }
 
+plt.rcParams.update({
+    'svg.fonttype': 'none',
+    'font.sans-serif': ['Helvetica', 'Arial', 'DejaVu Sans'],
+    'font.family': 'sans-serif',
+    'axes.facecolor': 'white',
+    'figure.facecolor': 'white',
+})
 
-def esc(s):
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
+class Diag:
+    """Canvas of W x H points, top-left origin (y grows down), white rounded card."""
 
-class Svg:
     def __init__(self, w, h, title=None, subtitle=None, footer=None):
         self.w, self.h = w, h
-        self.parts = []
-        self.parts.append(
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img">')
-        self.parts.append(f'<rect x="0" y="0" width="{w}" height="{h}" rx="16" fill="white" stroke="{BORDER}" stroke-width="1.5"/>')
+        self.fig = plt.figure(figsize=(w / 72.0, h / 72.0))
+        self.ax = self.fig.add_axes([0, 0, 1, 1])
+        self.ax.set_xlim(0, w)
+        self.ax.set_ylim(h, 0)
+        self.ax.axis('off')
+        self.ax.add_patch(FancyBboxPatch((1, 1), w - 2, h - 2,
+                                         boxstyle="round,pad=0,rounding_size=14",
+                                         facecolor=WHITE, edgecolor=BORDER, linewidth=1.5))
         if title:
-            self.text(w / 2, 42, title, 20, INK, "middle", "bold")
+            self.text(w / 2, 44, title, 20, INK, 'center', 'bold')
         if subtitle:
-            self.text(w / 2, 68, subtitle, 13.5, MUTED, "middle")
+            self.text(w / 2, 72, subtitle, 13.5, MUTED, 'center')
         if footer:
-            self.text(w / 2, h - 22, footer, 13, MUTED, "middle")
+            self.text(w / 2, h - 22, footer, 13, MUTED, 'center')
 
-    def text(self, x, y, s, size=13, fill=INK, anchor="start", weight="normal"):
-        self.parts.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
-            f'font-family="{FONT}" font-weight="{weight}">{esc(s)}</text>')
+    def text(self, x, y, s, size=13, color=INK, anchor='start', weight='normal'):
+        ha = {'start': 'left', 'center': 'center', 'middle': 'center', 'end': 'right'}[anchor]
+        self.ax.text(x, y, s, fontsize=size, color=color, ha=ha, va='center', weight=weight, zorder=7)
 
-    def rect(self, x, y, w, h, fill, rx=8, stroke=None, sw=1.5, dash=None):
-        d = f' stroke-dasharray="{dash}"' if dash else ""
-        s = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ""
-        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}"{s}{d}/>')
+    def rect(self, x, y, w, h, fc, rx=9, sc=None, lw=1.5, dash=None, zorder=2):
+        self.ax.add_patch(FancyBboxPatch((x, y), w, h,
+                                         boxstyle=f"round,pad=0,rounding_size={rx}",
+                                         facecolor=fc,
+                                         edgecolor=sc if sc else 'none',
+                                         linewidth=lw,
+                                         linestyle=(0, (6, 5)) if dash else 'solid',
+                                         zorder=zorder))
 
-    def line(self, x1, y1, x2, y2, stroke=INK, sw=1.5, dash=None):
-        d = f' stroke-dasharray="{dash}"' if dash else ""
-        self.parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
+    def line(self, x1, y1, x2, y2, color=INK, lw=1.5, dash=None):
+        self.ax.plot([x1, x2], [y1, y2], color=color, linewidth=lw,
+                     linestyle=(0, (6, 5)) if dash else 'solid', zorder=3)
 
-    def arrow(self, x1, y1, x2, y2, stroke=INK, sw=2, head=7):
-        self.line(x1, y1, x2, y2, stroke, sw)
-        import math
-        ang = math.atan2(y2 - y1, x2 - x1)
-        p1 = (x2 - head * math.cos(ang - 0.45), y2 - head * math.sin(ang - 0.45))
-        p2 = (x2 - head * math.cos(ang + 0.45), y2 - head * math.sin(ang + 0.45))
-        self.parts.append(f'<polygon points="{x2:.1f},{y2:.1f} {p1[0]:.1f},{p1[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}" fill="{stroke}"/>')
+    def arrow(self, x1, y1, x2, y2, color=INK, lw=2, head=2.2, dash=None):
+        self.ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2),
+                                          arrowstyle='-|>', mutation_scale=head * 9,
+                                          color=color, linewidth=lw,
+                                          linestyle=(0, (6, 5)) if dash else 'solid',
+                                          shrinkA=0, shrinkB=0, zorder=4, capstyle='round'))
 
-    def card(self, x, y, w, h, label=None, label_color=None, rx=12):
-        self.rect(x, y, w, h, CARD, rx=rx, stroke=BORDER, sw=1.5)
-        if label:
-            self.text(x + w / 2, y + 26, label, 15, label_color or INK, "middle", "bold")
+    def circle(self, cx, cy, r, fc, sc=None, lw=2, zorder=3):
+        self.ax.add_patch(Circle((cx, cy), r, facecolor=fc,
+                                 edgecolor=sc if sc else 'none', linewidth=lw, zorder=zorder))
 
-    def chip(self, x, y, w, h, text, color, label=None):
+    def card(self, x, y, w, h, rx=12, fc=CARD, sc=BORDER):
+        self.rect(x, y, w, h, fc, rx=rx, sc=sc, lw=1.5, zorder=1)
+
+    def chip(self, x, y, w, h, text, color, rx=None):
         dark, light = PALETTE[color]
-        self.rect(x, y, w, h, light, rx=h / 2, stroke=dark, sw=1.6)
-        self.text(x + (w / 2 if label is None else 12), y + h / 2 + 4.5, text, 12.5,
-                  dark if label is None else INK, "middle" if label is None else "start", "bold" if label is None else "normal")
+        self.rect(x, y, w, h, light, rx=rx if rx is not None else h / 2, sc=dark, lw=1.6)
+        self.text(x + w / 2, y + h / 2 + 0.5, text, 12.5, dark, 'center', 'bold')
 
-    def numbered_box(self, x, y, w, h, num, title, lines, color):
+    def numbered_box(self, x, y, w, h, num, title, lines, color, rx=10):
         dark, light = PALETTE[color]
-        self.rect(x, y, w, h, light, rx=10, stroke=dark, sw=1.8)
-        self.parts.append(f'<circle cx="{x + 16}" cy="{y + 17}" r="9" fill="{dark}"/>')
-        self.text(x + 16, y + 21, str(num), 11, "white", "middle", "bold")
-        self.text(x + 32, y + 22, title, 13.5, INK, "start", "bold")
+        self.rect(x, y, w, h, light, rx=rx, sc=dark, lw=1.8)
+        self.circle(x + 15, y + 16, 9, dark)
+        self.text(x + 15, y + 16, str(num), 10.5, 'white', 'center', 'bold')
+        self.text(x + 31, y + 17, title, 13.5, INK, 'start', 'bold')
         ty = y + 40
         for ln in lines:
-            self.text(x + 32, ty, ln, 12, MUTED)
-            ty += 16
+            self.text(x + 31, ty, ln, 11.5, MUTED)
+            ty += 15
+
+    def bezier(self, pts, color, width, opacity=1.0):
+        # pts: [p0, c1, c2, p3] for cubic, [p0, c, p1] for quadratic
+        code = Path.CURVE4 if len(pts) == 4 else Path.CURVE2
+        path = Path(pts, [Path.MOVETO] + [code] * (len(pts) - 1))
+        self.ax.add_patch(PathPatch(path, fill=False, edgecolor=color, linewidth=width,
+                                     alpha=opacity, capstyle='round', zorder=6))
 
     def save(self, path):
-        self.parts.append("</svg>")
-        with open(path, "w") as f:
-            f.write("\n".join(self.parts) + "\n")
-        print("wrote", path)
+        self.fig.savefig(path, format='svg', bbox_inches=None, pad_inches=0)
+        plt.close(self.fig)
+        # matplotlib sizes SVGs in absolute points (inches x 72); rewrite them to px so the
+        # diagrams keep a predictable intrinsic size, same convention as the old hand-rolled SVGs
+        text = open(path).read()
+        import re
+        text = re.sub(r'(<svg [^>]*?)width="[^"]*" height="[^"]*"',
+                      rf'\g<1>width="{self.w:.0f}px" height="{self.h:.0f}px"', text, count=1)
+        open(path, 'w').write(text)
+        print('wrote', path)
 
 
 # =============================================================================
-# GPU memory chart (doc/memory.svg) — numbers at 1440p, cache off, v2.2.4
+# GPU memory chart (doc/memory.svg) — numbers at 1280x720 (1x), cache off, v3.9.1
 # =============================================================================
 def gen_memory():
-    W, H = 1160, 660
-    s = Svg(W, H,
-            title="GPU memory at 1440p (2560\u00d71440) \u00b7 v2.2.4",
-            subtitle="every buffer is fixed-capacity, so this is a stable upper bound (measured with od_get_stats)",
-            footer="the screenshot buffer is optional \u2014 the first thing to drop \u00b7 with the tile cache on the total grows to \u2248 53 MB")
+    W, H = 1160, 680
+    s = Diag(W, H,
+             title="GPU memory at 1280x720",
+             subtitle="every buffer is fixed-capacity, so this is a stable upper bound (od_get_stats, v3.9.1)",
+             footer="screenshot is optional (only if allow_screenshot)  ·  the tile cache adds one full-screen texture (+3.7 MB)")
 
-    # category: (label, sublabel, MiB, pct, color, mb_label)
+    # measured by od_get_stats in the offscreen/windowed test run (see doc/perf_log.md)
+    total_kb = 24260
+    total_mb = 23.7
+
+    # (label, sublabel, MiB, share of the measured total, color)
     cats = [
-        ("screenshot",        "framebuffer capture (only if allow_screenshot)",          14.0, 37, "red"),
-        ("per-tile node pool","699,051 \u00d7 16-byte chunks (6 command slots each), fixed", 10.7, 28, "purple"),
-        ("region lists",      "indices (scales with resolution)",                          7.5, 20, "blue"),
-        ("per-frame CPU ring","commands, colors, data, AABBs, clips \u00b7 2 in flight",    4.0, 11, "green"),
-        ("other",             "texture array, command hashes, tile bookkeeping, font atlas", 1.9,  5, "orange"),
+        ("per-tile node pool", "720,896 x 16-byte chunks (6 command slots each), fixed", 11.5, 0.464, "purple"),
+        ("per-frame CPU ring", "commands, colors, draw data, AABBs, clips · 2 frames in flight", 4.2, 0.169, "green"),
+        ("screenshot", "framebuffer capture (only if allow_screenshot)", 3.7, 0.148, "red"),
+        ("other", "font atlas (1792x1792 BC4), glyph table, texture array, command hashes, tile bookkeeping", 3.1, 0.126, "orange"),
+        ("region lists", "indices · 5x3 regions · scales with resolution", 1.9, 0.079, "blue"),
     ]
-    total_kib = 38943
-    s.text(60, 112, "\u2248 39 MB total (38,943 kb)", 15, INK, "start", "bold")
 
-    bar_x, bar_y, bar_w, bar_h = 60, 126, 1040, 34
+    s.text(60, 118, f"\u2248 {total_mb} MB total ({total_kb:,} kb)", 16, INK, 'start', 'bold')
+
+    bar_x, bar_y, bar_w, bar_h = 60, 140, 1040, 34
     x = bar_x
-    for label, sub, mb, pct, color in cats:
-        seg_w = pct / 100.0 * bar_w
-        dark, light = PALETTE[color]
-        s.rect(x, bar_y, seg_w, bar_h, dark, rx=0)
+    for _, _, _, share, color in cats:
+        seg_w = share / sum(c[3] for c in cats) * bar_w
+        dark, _ = PALETTE[color]
+        s.rect(x, bar_y, seg_w, bar_h, dark, rx=0, zorder=2)
         if seg_w > 60:
-            s.text(x + seg_w / 2, bar_y + 22, f"{pct}%", 12.5, "white", "middle", "bold")
+            s.text(x + seg_w / 2, bar_y + bar_h / 2, f"{share * 100:.0f}%", 12.5, 'white', 'center', 'bold')
         x += seg_w
-    s.rect(bar_x, bar_y, bar_w, bar_h, "none", rx=8, stroke=BORDER, sw=1)
+    s.rect(bar_x, bar_y, bar_w, bar_h, 'none', rx=8, sc=BORDER, lw=1, zorder=3)
 
-    y = 196
-    for label, sub, mb, pct, color in cats:
-        s.card(60, y, 1040, 72)
-        s.text(84, y + 30, label, 15.5, INK, "start", "bold")
-        s.text(84, y + 52, sub, 12.5, MUTED)
-        bar_max = 14.0
-        w = mb / bar_max * 360
-        dark, light = PALETTE[color]
-        s.rect(600, y + 28, w, 16, dark, rx=8)
-        s.text(600 + w + 14, y + 41, f"{mb:g} MB \u00b7 {pct}%", 13.5, INK, "start", "bold")
-        y += 80
+    y = 210
+    for label, sub, mb, share, color in cats:
+        dark, _ = PALETTE[color]
+        s.card(60, y, 1040, 64)
+        s.text(84, y + 22, label, 15, INK, 'start', 'bold')
+        s.text(84, y + 45, sub, 12, MUTED)
+        bar_max = 11.5
+        w = mb / bar_max * 350
+        s.rect(640, y + 25, w, 15, dark, rx=7.5, zorder=2)
+        s.text(640 + w + 14, y + 33, f"{mb:g} MB · {share * 100:.0f}%", 13, INK, 'start', 'bold')
+        y += 78
 
     s.save("doc/memory.svg")
 
@@ -144,62 +180,63 @@ def gen_memory():
 # How onedraw works (doc/overview.svg)
 # =============================================================================
 def gen_overview():
-    W, H = 1280, 840
-    s = Svg(W, H,
-            title="How onedraw works",
-            subtitle="a flat command list becomes per-tile lists, then per-tile fragments")
+    W, H = 1280, 860
+    s = Diag(W, H,
+             title="How onedraw works",
+             subtitle="a flat command list becomes per-tile lists, then per-tile fragments")
 
-    # -- panel 1 : CPU writes draw commands -----------------------------------
-    s.card(60, 110, 560, 300, "1 \u00b7 CPU writes draw commands", PALETTE["purple"][0])
-    s.rect(110, 168, 460, 218, "white", rx=10, stroke=INK, sw=1.8)
-    s.text(340, 196, "command ring buffer (double-buffered)", 13, MUTED, "middle")
+    # -- panel 1 : CPU writes draw commands
+    s.card(60, 112, 560, 308)
+    s.text(84, 140, "1 · CPU writes draw commands", 15, PALETTE["purple"][0], 'start', 'bold')
+    s.rect(104, 164, 472, 216, WHITE, rx=12, sc=INK, lw=1.8)
+    s.text(340, 192, "command ring buffer (double-buffered)", 12.5, MUTED, 'center', 'bold')
     chips = [("#0 box", "blue"), ("#1 text", "purple"), ("#2 disc", "green"), ("#3 ellipse", "teal"), ("#4 quad", "grey")]
-    cy = 212
+    cy = 214
     for label, color in chips:
-        s.chip(140, cy, 400, 28, label, color)
-        cy += 33
+        s.chip(140, cy, 400, 26, label, color)
+        cy += 31
 
-    # -- panel 2 : build per-tile lists ---------------------------------------
-    s.card(660, 110, 560, 300, "2 \u00b7 build per-tile lists", PALETTE["blue"][0])
-    gx, gy, gs = 800, 168, 26
+    # -- panel 2 : build per-tile lists
+    s.card(660, 112, 560, 308)
+    s.text(684, 140, "2 · build per-tile lists", 15, PALETTE["blue"][0], 'start', 'bold')
+    gx, gy, gs = 800, 170, 27
     dots = {(1, 1), (2, 1), (4, 2), (1, 3), (3, 3), (5, 4), (3, 5)}
     for ty in range(6):
         for tx in range(6):
             x, y = gx + tx * gs, gy + ty * gs
-            s.rect(x + 1, y + 1, gs - 2, gs - 2, "#F1F5F9", rx=2, stroke="#CBD5E1", sw=1)
+            s.rect(x + 1, y + 1, gs - 2, gs - 2, "#F1F5F9", rx=2.5, sc="#CBD5E1", lw=1)
             if (tx, ty) in dots:
-                s.parts.append(f'<circle cx="{x + gs / 2}" cy="{y + gs / 2}" r="4" fill="{PALETTE["blue"][0]}"/>')
-    s.text(878, 342, "each tile holds only the commands that touch it", 12.5, MUTED, "middle")
+                s.circle(x + gs / 2, y + gs / 2, 4.2, PALETTE["blue"][0])
+    s.text(878, 346, "each tile holds only the commands that touch it", 12, MUTED, 'center')
+    s.text(878, 376, "then one indirect draw shades the dirty tiles", 11, INK, 'center')
+    s.text(878, 393, "(a second one redraws cached tiles when the cache is on)", 10, MUTED, 'center')
 
-    s.arrow(622, 260, 658, 260, sw=2.2)
-    s.text(640, 246, "GPU compute", 12, MUTED, "middle")
+    s.arrow(622, 262, 656, 262, head=2.4, lw=2.2)
+    s.text(640, 244, "GPU compute", 11.5, MUTED, 'center')
 
-    # -- panel 3 : why per-tile lookup matters --------------------------------
-    s.card(60, 440, 560, 330, "why per-tile lookup matters")
-    s.text(100, 492, "Without it, every fragment would test", 13.5, INK)
-    s.text(100, 512, "every command against its pixel.", 13.5, INK)
-    s.text(100, 556, "With it, a fragment only evaluates the", 13.5, INK)
-    s.text(100, 576, "handful of commands that actually", 13.5, INK)
-    s.text(100, 596, "reach its 16\u00d716 tile \u2014 so expensive", 13.5, INK)
-    s.text(100, 616, "SDFs are computed only where needed.", 13.5, INK)
+    # -- panel 3 : why per-tile lookup matters
+    s.card(60, 460, 560, 320)
+    s.text(84, 488, "why per-tile lookup matters", 15, INK, 'start', 'bold')
+    s.text(84, 522, "Without it, every fragment would test", 14, INK)
+    s.text(84, 544, "every command against its pixel.", 14, INK)
+    s.text(84, 592, "With it, a fragment only evaluates the", 14, INK)
+    s.text(84, 614, "handful of commands that actually", 14, INK)
+    s.text(84, 636, "reach its 16x16 tile — so expensive", 14, INK)
+    s.text(84, 658, "SDFs are computed only where needed.", 14, INK)
 
-    # -- panel 4 : rasterize the per-tile list --------------------------------
-    s.card(660, 440, 560, 330, "3 \u00b7 rasterize the per-tile list", PALETTE["green"][0])
-    s.rect(700, 500, 150, 150, "white", rx=4, stroke=INK, sw=1.8)
-    s.parts.append(f'<circle cx="760" cy="570" r="34" fill="{PALETTE["green"][1]}" stroke="{PALETTE["green"][0]}" stroke-width="2"/>')
-    s.rect(780, 590, 70, 55, PALETTE["blue"][1], rx=2, stroke=PALETTE["blue"][0], sw=2)
-    s.rect(800, 648, 110, 6, PALETTE["orange"][0], rx=2)
-    s.text(912, 512, "node_chunk (16 B)", 12, MUTED, "start", "bold")
-    s.text(912, 528, "6 command slots + next link", 11, MUTED)
+    # -- panel 4 : rasterize the per-tile list
+    s.card(660, 460, 560, 320)
+    s.text(684, 488, "3 · rasterize the per-tile list", 15, PALETTE["green"][0], 'start', 'bold')
+    # illustration sits next to the node_chunk callout
+    s.rect(700, 512, 150, 150, WHITE, rx=4, sc=INK, lw=1.8)
+    s.circle(760, 578, 34, PALETTE["green"][1], PALETTE["green"][0], 2.2)
+    s.rect(782, 600, 66, 52, PALETTE["blue"][1], rx=2, sc=PALETTE["blue"][0], lw=2)
+    s.text(912, 524, "node_chunk", 12, MUTED, 'start', 'bold')
+    s.text(912, 540, "(16 B · 6 slots + link)", 11, MUTED)
     for i, (label, color) in enumerate([("#0 disc", "green"), ("#1 ellipse", "teal"), ("#2 box", "blue")]):
-        s.chip(908, 536 + i * 30, 240, 26, label, color)
-    s.parts.append(f'<circle cx="1028" cy="632" r="3" fill="{MUTED}"/>')
-    s.text(1030, 626, "next", 11, MUTED)
-    s.text(908, 664, "SDFs evaluated in order \u00b7 alpha blended \u00b7 group ops", 12, MUTED)
-
-    s.arrow(940, 412, 940, 438, sw=2.2)
-    s.text(952, 422, "one indirect draw of active tiles", 12, MUTED)
-    s.text(952, 436, "(a second one redraws cached tiles when the cache is on)", 11, MUTED)
+        s.chip(908, 550 + i * 31, 244, 26, label, color)
+    s.text(908, 700, "SDFs evaluated in order · alpha blended", 11.5, MUTED)
+    s.text(908, 717, "· groups fold with min / smoothmin", 11.5, MUTED)
 
     s.save("doc/overview.svg")
 
@@ -209,56 +246,56 @@ def gen_overview():
 # =============================================================================
 def gen_pipeline():
     W, H = 1440, 680
-    s = Svg(W, H,
-            title="GPU-driven pipeline",
-            subtitle="a short chain of compute kernels, ending in one indirect draw (two when the tile cache is on)",
-            footer="no full-screen pass and no CPU work after od_end_frame() \u2014 the GPU decides what to draw")
+    s = Diag(W, H,
+             title="GPU-driven pipeline",
+             subtitle="a short chain of compute kernels, ending in one indirect draw (two when the tile cache is on)",
+             footer="no full-screen pass and no CPU work after od_end_frame() — the GPU decides what to draw")
 
     def stage(x, num, title, lines, color):
         dark, light = PALETTE[color]
-        s.rect(x, 150, 300, 110, light, rx=12, stroke=dark, sw=1.8)
-        s.parts.append(f'<circle cx="{x + 20}" cy="170" r="10" fill="{dark}"/>')
-        s.text(x + 20, 174, str(num), 11.5, "white", "middle", "bold")
-        s.text(x + 38, 175, title, 15.5, INK, "start", "bold")
-        ty = 200
+        s.rect(x, 152, 300, 112, light, rx=12, sc=dark, lw=1.8)
+        s.circle(x + 22, 176, 10, dark)
+        s.text(x + 22, 176, str(num), 11.5, 'white', 'center', 'bold')
+        s.text(x + 40, 177, title, 15, INK, 'start', 'bold')
+        ty = 204
         for ln in lines:
-            s.text(x + 38, ty, ln, 12, MUTED)
+            s.text(x + 40, ty, ln, 12, MUTED)
             ty += 16
 
     stage(70,  0, "draw commands", ["CPU writes a flat list", "into a double-buffered ring"], "purple")
     stage(400, 1, "hash commands", ["one content hash per command,", "feeds the tile cache"], "teal")
     stage(730, 2, "region bin", ["fused predicate + scan + scatter,", "one threadgroup per region"], "green")
-    stage(1060, 3, "tile bin", ["walk the region list per tile,", "build the chunk list, head in a register"], "orange")
+    stage(1060, 3, "tile bin", ["walk the region list", "per tile, build the chunk", "list, head kept in a register"], "orange")
 
     for x in (372, 702, 1032):
-        s.arrow(x, 205, x + 26, 205, sw=2.2)
+        s.arrow(x, 210, x + 28, 210, lw=2.2, head=2.4)
 
-    # stage 4 : write ICB, under the tile bin
+    # write ICB under the tile bin
     dark, light = PALETTE["red"]
-    s.rect(1060, 380, 300, 110, light, rx=12, stroke=dark, sw=1.8)
-    s.parts.append(f'<circle cx="1080" cy="400" r="10" fill="{dark}"/>')
-    s.text(1080, 404, "4", 11.5, "white", "middle", "bold")
-    s.text(1098, 405, "write ICB", 15.5, INK, "start", "bold")
-    s.text(1098, 430, "count the dirty and the clean tiles,", 12, MUTED)
-    s.text(1098, 446, "write the two indirect buffers", 12, MUTED)
+    s.rect(1060, 386, 300, 112, light, rx=12, sc=dark, lw=1.8)
+    s.circle(1082, 410, 10, dark)
+    s.text(1082, 410, "4", 11.5, 'white', 'center', 'bold')
+    s.text(1100, 411, "write ICB", 15, INK, 'start', 'bold')
+    s.text(1100, 436, "count the dirty and the clean tiles,", 12, MUTED)
+    s.text(1100, 454, "write the two indirect buffers", 12, MUTED)
 
-    s.arrow(1210, 262, 1210, 378, sw=2.2)
+    s.arrow(1210, 264, 1210, 384, lw=2.2, head=2.4)
 
     # the two indirect draws, forked below the write ICB
-    s.rect(790, 530, 230, 100, PALETTE["red"][1], rx=12, stroke=PALETTE["red"][0], sw=1.8)
-    s.text(905, 563, "indirect draw", 14.5, INK, "middle", "bold")
-    s.text(905, 583, "dirty tiles", 13, PALETTE["red"][0], "middle", "bold")
-    s.text(905, 603, "re-shade every tile that changed", 11.5, MUTED, "middle")
-    s.text(905, 619, "and store it in the cache (when on)", 11.5, MUTED, "middle")
+    s.rect(790, 542, 230, 92, PALETTE["red"][1], rx=12, sc=PALETTE["red"][0], lw=1.8)
+    s.text(905, 566, "indirect draw", 14, INK, 'center', 'bold')
+    s.text(905, 586, "dirty tiles", 13, PALETTE["red"][0], 'center', 'bold')
+    s.text(905, 608, "re-shade every tile", 11, MUTED, 'center')
+    s.text(905, 624, "that changed this frame", 11, MUTED, 'center')
 
-    s.rect(1080, 530, 230, 100, PALETTE["green"][1], rx=12, stroke=PALETTE["green"][0], sw=1.8, dash="7 5")
-    s.text(1195, 563, "indirect draw", 14.5, INK, "middle", "bold")
-    s.text(1195, 583, "clean tiles (opt-in cache)", 13, PALETTE["green"][0], "middle", "bold")
-    s.text(1195, 603, "redraw the unchanged tiles from", 11.5, MUTED, "middle")
-    s.text(1195, 619, "the cache, the walk is skipped", 11.5, MUTED, "middle")
+    s.rect(1080, 542, 230, 92, PALETTE["green"][1], rx=12, sc=PALETTE["green"][0], lw=1.8, dash=True)
+    s.text(1195, 566, "indirect draw", 14, INK, 'center', 'bold')
+    s.text(1195, 586, "clean tiles (optional)", 12, PALETTE["green"][0], 'center', 'bold')
+    s.text(1195, 608, "redraw the unchanged tiles", 11, MUTED, 'center')
+    s.text(1195, 624, "from the cache", 11, MUTED, 'center')
 
-    s.arrow(1130, 492, 905, 528, sw=2.2)
-    s.arrow(1290, 492, 1195, 528, sw=2.2)
+    s.arrow(1130, 500, 905, 540, lw=2.2, head=2.4)
+    s.arrow(1290, 500, 1195, 540, lw=2.2, head=2.4)
 
     s.save("doc/pipeline.svg")
 
@@ -268,39 +305,45 @@ def gen_pipeline():
 # =============================================================================
 def gen_group_empty():
     W, H = 1120, 600
-    s = Svg(W, H,
-            title="Empty groups are cleaned per tile",
-            subtitle="if no group shape reaches a tile, the begin/end pair is removed")
+    s = Diag(W, H,
+             title="Empty groups are cleaned per tile",
+             subtitle="if no group shape reaches a tile, the begin/end pair is removed")
 
     # tile A : group reaches it
-    s.card(60, 120, 560, 170)
-    s.text(84, 152, "tile A \u00b7 group reaches it", 14, INK, "start", "bold")
+    s.card(60, 120, 560, 172)
+    s.text(84, 152, "tile A · group reaches it", 14, INK, 'start', 'bold')
     chips = [("begin", "purple"), ("disc", "green"), ("box", "blue"), ("end", "purple")]
     x = 84
     for label, color in chips:
-        s.chip(x, 180, 110, 34, label, color)
-        x += 122
-    s.text(540, 252, "kept (group has geometry)", 13, PALETTE["green"][0], "end", "bold")
+        s.chip(x, 178, 112, 34, label, color)
+        x += 126
+    s.text(540, 248, "kept (group has geometry)", 12.5, PALETTE["green"][0], 'end', 'bold')
 
     # tile B : group does not reach it
-    s.card(60, 320, 560, 170)
-    s.text(84, 352, "tile B \u00b7 group does not reach it", 14, INK, "start", "bold")
+    s.card(60, 322, 560, 172)
+    s.text(84, 354, "tile B · group does not reach it", 14, INK, 'start', 'bold')
     for i, label in enumerate(["begin", "end"]):
-        x = 84 + i * 122
-        s.chip(x, 380, 110, 34, label, "grey")
-        s.line(x, 414, x + 110, 380, PALETTE["red"][0], sw=2)
-    s.text(540, 452, "begin/end dropped \u2014 nothing left to draw", 13, PALETTE["red"][0], "end", "bold")
+        x = 84 + i * 126
+        s.chip(x, 380, 112, 34, label, "grey")
+        s.line(x + 10, 408, x + 102, 384, PALETTE["red"][0], lw=2.2)
+    s.text(540, 452, "begin/end dropped — nothing left to draw", 12.5, PALETTE["red"][0], 'end', 'bold')
 
     # right panel : what tile_bin does
-    s.card(660, 120, 400, 370, "tile_bin walks the region list")
-    s.text(690, 180, "in reverse order, tracking the", 13.5, INK)
-    s.text(690, 200, "group's extra margin; the", 13.5, INK)
-    s.text(690, 220, "begin/end pair is only emitted", 13.5, INK)
-    s.text(690, 240, "once a primitive of the group", 13.5, INK)
-    s.text(690, 260, "actually reaches the tile \u2014", 13.5, INK)
-    s.text(690, 280, "a group that wraps zero", 13.5, INK)
-    s.text(690, 300, "primitives produces no nodes,", 13.5, INK)
-    s.text(690, 320, "no separate clean-up pass.", 13.5, INK)
+    s.card(660, 120, 400, 376)
+    s.text(690, 158, "tile_bin walks the region list", 14, INK, 'start', 'bold')
+    lines = [
+        "in reverse order, tracking the",
+        "group's extra margin; the begin/end",
+        "pair is only emitted once a primitive",
+        "of the group actually reaches the tile —",
+        "a group that wraps zero primitives",
+        "produces no nodes, no separate",
+        "clean-up pass.",
+    ]
+    ty = 198
+    for ln in lines:
+        s.text(690, ty, ln, 13.5, INK)
+        ty += 23
 
     s.save("doc/group-empty.svg")
 
@@ -310,35 +353,36 @@ def gen_group_empty():
 # =============================================================================
 def gen_font_pipeline():
     W, H = 1200, 620
-    s = Svg(W, H,
-            title="Font pipeline",
-            subtitle="baked at build time, decoded on the GPU at init, sampled at draw time")
+    s = Diag(W, H,
+             title="Font pipeline",
+             subtitle="baked at build time, decoded on the GPU at init, sampled at draw time")
 
     def row_flow(y, steps, first_grey=True):
         x = 70
         for i, (label, color) in enumerate(steps):
             c = "grey" if (first_grey and i == 0) else color
-            s.rect(x, y, 190, 52, PALETTE[c][1], rx=10, stroke=PALETTE[c][0], sw=1.8)
-            s.text(x + 95, y + 31, label, 13.5, INK, "middle", "bold")
+            dark, light = PALETTE[c]
+            s.rect(x, y, 190, 52, light, rx=10, sc=dark, lw=1.8)
+            s.text(x + 95, y + 27, label, 13, INK, 'center', 'bold')
             if i < len(steps) - 1:
-                s.arrow(x + 192, y + 26, x + 228, y + 26, sw=2)
-            x += 230
+                s.arrow(x + 192, y + 26, x + 226, y + 26, lw=2, head=2.0)
+            x += 228
 
-    s.text(150, 128, "pre-build (build time)", 14, PALETTE["purple"][0], "start", "bold")
-    row_flow(150, [("4 fonts x 9 sizes", "grey"), ("stb_truetype", "blue"), ("one atlas (BC4)", "green"), ("bc_packed", "purple"), ("headers", "orange")])
-    s.line(215, 208, 215, 258, MUTED, 1.5, "6 5")
-    s.text(228, 228, "-> default_font_atlas.h (bc_packed stream) + default_font.h (36 faces, 234 glyphs, plain C, no runtime dep)", 12, MUTED)
+    s.text(70, 122, "pre-build (build time)", 13.5, PALETTE["purple"][0], 'start', 'bold')
+    row_flow(140, [("4 fonts x 9 sizes", "grey"), ("stb_truetype", "blue"), ("one atlas (BC4)", "green"), ("bc_packed", "purple"), ("headers", "orange")])
+    s.text(70, 216, "leaves the headers:", 12, MUTED, 'start', 'bold')
+    s.text(70, 238, "default_font_atlas.h (bc_packed stream)  +  default_font.h (36 faces, 234 glyphs, plain C)", 11.5, MUTED)
 
-    s.text(150, 300, "runtime", 14, PALETTE["green"][0], "start", "bold")
-    row_flow(320, [("od_draw_text", "grey"), ("pick face + scale", "blue"), ("char per code point", "green"), ("sample + invert = SDF", "orange")])
+    s.text(70, 286, "runtime", 13.5, PALETTE["green"][0], 'start', 'bold')
+    row_flow(308, [("od_draw_text", "grey"), ("pick face + scale", "blue"), ("char per code point", "green"), ("sample + invert = SDF", "orange")])
 
-    s.card(60, 430, 1080, 172)
-    s.text(90, 465, "a face is a (font, pixel size) pair: 4 fonts x 9 sizes = 36 faces share one BC4 atlas, with a 36 x 256-entry", 13, INK)
-    s.text(90, 488, "glyph table (216 KiB). the atlas ships as a bc_packed stream: at init a 64-thread compute pass decodes it into", 13, INK)
-    s.text(90, 511, "standard BC4 blocks, which are uploaded into the texture — the decode is lossless, so the sampled coverage is", 13, INK)
-    s.text(90, 534, "bit-identical to a direct upload. a requested size picks the smallest baked size at or above the physical size", 13, INK)
-    s.text(90, 557, "and scales the glyph by the ratio, so text is only ever minified, never magnified below it. at draw time the UV", 13, INK)
-    s.text(90, 580, "is computed from the pixel, the atlas sampled, and the coverage inverted to act as a distance-like mask.", 13, INK)
+    s.card(60, 428, 1080, 160)
+    s.text(90, 458, "a face is a (font, pixel size) pair: 4 fonts x 9 sizes = 36 faces share one 1792x1792 BC4 atlas (1.61 MB raw,", 13, INK)
+    s.text(90, 481, "666 KB packed) plus a 36 x 256-entry glyph table (180 KiB). the atlas ships as a bc_packed stream: at init a", 13, INK)
+    s.text(90, 504, "64-thread compute pass decodes it into standard BC4 blocks, uploaded into the atlas texture in the same command", 13, INK)
+    s.text(90, 527, "buffer - the decode is lossless, so the sampled coverage is bit-identical to a direct upload. a requested size", 13, INK)
+    s.text(90, 550, "picks the smallest baked size at or above the physical size and scales the glyph by the ratio, so text is only", 13, INK)
+    s.text(90, 573, "ever minified. at draw time the UV is computed from the pixel, the atlas sampled, and the coverage inverted.", 13, INK)
 
     s.save("doc/font-pipeline.svg")
 
@@ -347,15 +391,14 @@ def gen_font_pipeline():
 # Bezier binning (doc/bezier-tiles.svg)
 # =============================================================================
 def gen_bezier_tiles():
-    W, H = 1120, 720
-    s = Svg(W, H,
-            title="B\u00e9zier binning: one curve, scattered across tiles",
-            subtitle="each tile stores only the capsules it touches")
+    W, H = 1120, 560
+    s = Diag(W, H,
+             title="Bézier binning: one curve, scattered across tiles",
+             subtitle="each tile stores only the capsules it touches")
 
-    gx, gy, gs = 110, 130, 58
+    gx, gy, gs = 110, 100, 58
 
-    # one smooth cubic bezier, tessellated the same way the renderer does:
-    # De Casteljau recursion until the control points are near-colinear, one capsule per segment
+    # one smooth cubic bezier, tessellated the same way the renderer does (De Casteljau)
     p0 = (gx + 1.05 * gs, gy + 4.9 * gs)
     c1 = (gx + 4.55 * gs, gy + 4.9 * gs)
     c2 = (gx + 3.45 * gs, gy + 1.1 * gs)
@@ -419,61 +462,68 @@ def gen_bezier_tiles():
         for tx in range(8):
             x, y = gx + tx * gs, gy + ty * gs
             if (tx, ty) in counts:
-                s.rect(x + 1.5, y + 1.5, gs - 3, gs - 3, "#EFF9F2", rx=3, stroke=PALETTE["green"][0], sw=1.8)
-                s.text(x + gs / 2, y + gs / 2 + 5, str(counts[(tx, ty)]), 13, INK, "middle", "bold")
+                s.rect(x + 1.5, y + 1.5, gs - 3, gs - 3, "#EFF9F2", rx=3, sc=PALETTE["green"][0], lw=1.8)
             else:
-                s.rect(x + 1.5, y + 1.5, gs - 3, gs - 3, "#F8FAFC", rx=3, stroke="#E2E8F0", sw=1)
+                s.rect(x + 1.5, y + 1.5, gs - 3, gs - 3, "#F8FAFC", rx=3, sc="#E2E8F0", lw=1)
 
-    path = f"M {p0[0]:.1f},{p0[1]:.1f} C {c1[0]:.1f},{c1[1]:.1f} {c2[0]:.1f},{c2[1]:.1f} {p3[0]:.1f},{p3[1]:.1f}"
-    s.parts.append(f'<path d="{path}" fill="none" stroke="{PALETTE["green"][0]}" stroke-width="13" stroke-linecap="round" opacity="0.55"/>')
-    s.parts.append(f'<path d="{path}" fill="none" stroke="{PALETTE["green"][0]}" stroke-width="4" stroke-linecap="round"/>')
+    # the curve on top, then the counts and endpoints above it
+    s.bezier((p0, c1, c2, p3), PALETTE["green"][0], 13, opacity=0.5)
+    s.bezier((p0, c1, c2, p3), PALETTE["green"][0], 4)
+    for (tx, ty), n in counts.items():
+        x = gx + tx * gs
+        y = gy + ty * gs
+        s.text(x + gs / 2, y + gs / 2 + 0.5, str(n), 13, INK, 'center', 'bold')
     for (x, y) in (p0, p3):
-        s.parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{INK}"/>')
+        s.circle(x, y, 6, INK)
 
-    s.text(378, 512, "number = capsules kept by that tile", 13, MUTED, "middle")
+    s.text(375, 468, "number = capsules kept by that tile", 13, MUTED, 'center')
 
     # right panel
-    s.card(700, 130, 360, 380)
-    s.text(730, 170, "the curve is tessellated on the CPU", 13.5, INK)
-    s.text(730, 190, "into many capsule draw commands", 13.5, INK)
-    s.text(730, 210, "(one per segment). binning scatters", 13.5, INK)
-    s.text(730, 230, "them so each tile keeps only the", 13.5, INK)
-    s.text(730, 250, "capsules that reach it (1\u20133 here).", 13.5, INK)
-    s.text(730, 290, "a fragment then evaluates just", 13.5, INK)
-    s.text(730, 310, "a few SDFs per tile instead of", 13.5, INK)
-    s.text(730, 330, "every capsule of the curve \u2014", 13.5, INK)
-    s.text(730, 350, "that is the payoff that makes", 13.5, INK)
-    s.text(730, 370, "tessellation affordable.", 13.5, INK)
+    s.card(700, 95, 360, 340)
+    s.text(730, 131, "the curve is tessellated on the CPU", 13.5, INK)
+    s.text(730, 156, "into many capsule draw commands", 13.5, INK)
+    s.text(730, 178, "(one per segment). binning scatters", 13.5, INK)
+    s.text(730, 200, "them so each tile keeps only the", 13.5, INK)
+    s.text(730, 222, "capsules that reach it (1-3 here).", 13.5, INK)
+    s.text(730, 258, "a fragment then evaluates just", 13.5, INK)
+    s.text(730, 280, "a few SDFs per tile instead of", 13.5, INK)
+    s.text(730, 302, "every capsule of the curve —", 13.5, INK)
+    s.text(730, 324, "that is the payoff that makes", 13.5, INK)
+    s.text(730, 346, "tessellation affordable.", 13.5, INK)
 
     s.save("doc/bezier-tiles.svg")
 
 
+# =============================================================================
+# Rasterizer (doc/rasterize.svg)
+# =============================================================================
 def gen_rasterize():
-    s = Svg(1200, 660)
-    s.text(600, 42, "The rasterizer, per tile", 21, INK, "bold", "middle")
-    s.card(40, 80, 700, 540, "one tile: 8x8 quads, one draw per dirty/clean pass")
+    W, H = 1200, 660
+    s = Diag(W, H,
+             title="The rasterizer, per tile",
+             subtitle="one triangle strip per tile, one indirect draw per pass")
 
     # left: the instance list
-    s.text(160, 134, "instances of tile (1, 1)", 14, MUTED, "bold", "middle")
+    s.text(160, 140, "instances of tile (1, 1)", 14, MUTED, 'center', 'bold')
     for r in range(6):
         for c in range(6):
             fill = "#EEF2F7" if (r + c) % 2 else "#E0E7EF"
-            s.rect(70 + c * 30, 146 + r * 30, 30, 30, fill=fill, stroke=PALETTE["grey"][0], sw=1)
-    s.text(160, 348, "129 quads", 13, MUTED, "middle")
-    s.text(160, 368, "one per command", 13, MUTED, "middle")
-    s.text(160, 388, "that touches the tile", 13, MUTED, "middle")
-    s.arrow(300, 236, 360, 236)
+            s.rect(70 + c * 30, 154 + r * 30, 30, 30, fill, rx=0, sc=PALETTE["grey"][0], lw=1)
+    s.text(160, 352, "129 quads", 13, MUTED, 'center')
+    s.text(160, 372, "one per command", 13, MUTED, 'center')
+    s.text(160, 392, "that touches the tile", 13, MUTED, 'center')
+    s.arrow(310, 224, 366, 224, lw=2.2, head=2.2)
 
     # middle: one quad
-    s.text(400, 134, "one quad (8 x 8 px)", 14, MUTED, "bold", "middle")
+    s.text(408, 140, "one quad (16 x 16 px)", 14, MUTED, 'center', 'bold')
     for r in range(8):
         for c in range(8):
             fill = "#EEF2F7" if (r + c) % 2 else "#E0E7EF"
-            s.rect(364 + c * 9, 146 + r * 9, 9, 9, fill=fill, stroke=PALETTE["grey"][0], sw=0.7)
-    s.text(400, 240, "v0  v1  v2  v3", 12.5, PALETTE["orange"][0], "bold", "middle")
-    s.text(400, 262, "u: 0..1, v: 0..1", 12.5, MUTED, "middle")
-    s.text(400, 282, "(strip topology, 4 vertices)", 12.5, MUTED, "middle")
-    s.text(440, 322, "the fragment program does", 13, MUTED, "bold", "middle")
+            s.rect(372 + c * 9, 154 + r * 9, 9, 9, fill, rx=0, sc=PALETTE["grey"][0], lw=0.7)
+    s.text(408, 248, "v0  v1  v2  v3", 12, PALETTE["orange"][0], 'center', 'bold')
+    s.text(408, 268, "u: 0..1, v: 0..1", 11.5, MUTED, 'center')
+    s.text(408, 286, "(strip topology, 4 vertices)", 11.5, MUTED, 'center')
+    s.text(408, 322, "the fragment program does", 13, MUTED, 'center', 'bold')
     steps = [
         "1.  read the tile's chunk list",
         "       (6 commands per 16-byte chunk)",
@@ -486,46 +536,40 @@ def gen_rasterize():
         "6.  write the tile cache",
     ]
     for i, line in enumerate(steps):
-        s.text(352, 344 + i * 19, line, 12.5, MUTED if i % 2 else INK)
-    s.arrow(505, 512, 580, 512)
-    s.card(580, 430, 150, 150, None)
-    s.text(655, 462, "screenshot", 14, INK, "bold", "middle")
-    s.text(655, 486, "2560 x 1440", 12, MUTED, "middle")
-    s.text(655, 506, "(or the cached", 12, MUTED, "middle")
-    s.text(655, 524, "tile's 8 x 8 block)", 12, MUTED, "middle")
+        s.text(344, 352 + i * 18, line, 11.5, MUTED if i % 2 else INK)
+    s.arrow(408, 532, 408, 566, lw=2.2, head=2.2)
+    s.card(330, 568, 200, 78)
+    s.text(430, 592, "screenshot", 14, INK, 'center', 'bold')
+    s.text(430, 614, "1280 x 720", 12, MUTED, 'center')
 
     # right column: notes
-    s.card(810, 80, 350, 300, "why no derivatives")
+    s.card(810, 152, 350, 216)
+    s.text(835, 184, "why no derivatives", 14, PALETTE["blue"][0], 'start', 'bold')
     notes1 = [
         "rendering happens at pixel level:",
         "one fragment per pixel, so edge",
         "quality is controlled directly",
         "and ddx/ddy are never needed",
         "",
-        "one tile is covered by at most a",
-        "few hundred 8-vertex quads, which",
-        "a fragment shader can loop over",
-        "comfortably",
+        "one tile is covered by at most a few",
+        "hundred quads — a fragment shader",
+        "can loop over them comfortably",
     ]
     for i, line in enumerate(notes1):
-        s.text(835, 128 + i * 22, line, 13, MUTED if i else PALETTE["blue"][0])
-    s.card(810, 420, 350, 200, None)
-    notes2 = [
-        "the same pass runs on a cached",
-        "tile to verify it is still valid;",
-        "only the dirty pass writes the",
-        "screenshot, only the clean pass",
-        "writes the cache",
-    ]
-    for i, line in enumerate(notes2):
-        s.text(835, 462 + i * 22, line, 13, MUTED if i else PALETTE["green"][0])
+        s.text(835, 214 + i * 21, line, 11.5, MUTED)
+
+    s.card(810, 396, 350, 130)
+    s.text(835, 424, "the same pass runs on a cached", 11.5, MUTED)
+    s.text(835, 444, "tile to verify it is still valid;", 11.5, MUTED)
+    s.text(835, 464, "only the dirty pass writes the", 11.5, MUTED)
+    s.text(835, 484, "screenshot, only the clean pass", 11.5, MUTED)
+    s.text(835, 504, "writes the cache", 11.5, MUTED)
 
     s.save("doc/rasterize.svg")
 
 
 if __name__ == "__main__":
-    import os
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
-    for fn in (gen_memory, gen_overview, gen_pipeline, gen_group_empty, gen_font_pipeline, gen_bezier_tiles, gen_rasterize):
+    for fn in (gen_memory, gen_overview, gen_pipeline, gen_group_empty,
+               gen_font_pipeline, gen_bezier_tiles, gen_rasterize):
         fn()
-

@@ -1,42 +1,333 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 660" width="1160" height="660" role="img">
-<rect x="0" y="0" width="1160" height="660" rx="16" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="580.0" y="42.0" font-size="20" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">GPU memory at 1440p (2560×1440) · v2.2.4</text>
-<text x="580.0" y="68.0" font-size="13.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">every buffer is fixed-capacity, so this is a stable upper bound (measured with od_get_stats)</text>
-<text x="580.0" y="638.0" font-size="13" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">the screenshot buffer is optional — the first thing to drop · with the tile cache on the total grows to ≈ 53 MB</text>
-<text x="60.0" y="112.0" font-size="15" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">≈ 39 MB total (38,943 kb)</text>
-<rect x="60.0" y="126.0" width="384.8" height="34.0" rx="0" fill="#D25B53"/>
-<text x="252.4" y="148.0" font-size="12.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">37%</text>
-<rect x="444.8" y="126.0" width="291.2" height="34.0" rx="0" fill="#7B72E3"/>
-<text x="590.4" y="148.0" font-size="12.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">28%</text>
-<rect x="736.0" y="126.0" width="208.0" height="34.0" rx="0" fill="#3D6BD1"/>
-<text x="840.0" y="148.0" font-size="12.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">20%</text>
-<rect x="944.0" y="126.0" width="114.4" height="34.0" rx="0" fill="#2F9E63"/>
-<text x="1001.2" y="148.0" font-size="12.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">11%</text>
-<rect x="1058.4" y="126.0" width="52.0" height="34.0" rx="0" fill="#DD8500"/>
-<rect x="60.0" y="126.0" width="1040.0" height="34.0" rx="8" fill="none" stroke="#E2E8F0" stroke-width="1"/>
-<rect x="60.0" y="196.0" width="1040.0" height="72.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="84.0" y="226.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">screenshot</text>
-<text x="84.0" y="248.0" font-size="12.5" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">framebuffer capture (only if allow_screenshot)</text>
-<rect x="600.0" y="224.0" width="360.0" height="16.0" rx="8" fill="#D25B53"/>
-<text x="974.0" y="237.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">14 MB · 37%</text>
-<rect x="60.0" y="276.0" width="1040.0" height="72.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="84.0" y="306.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">per-tile node pool</text>
-<text x="84.0" y="328.0" font-size="12.5" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">699,051 × 16-byte chunks (6 command slots each), fixed</text>
-<rect x="600.0" y="304.0" width="275.1" height="16.0" rx="8" fill="#7B72E3"/>
-<text x="889.1" y="317.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">10.7 MB · 28%</text>
-<rect x="60.0" y="356.0" width="1040.0" height="72.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="84.0" y="386.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">region lists</text>
-<text x="84.0" y="408.0" font-size="12.5" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">indices (scales with resolution)</text>
-<rect x="600.0" y="384.0" width="192.9" height="16.0" rx="8" fill="#3D6BD1"/>
-<text x="806.9" y="397.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">7.5 MB · 20%</text>
-<rect x="60.0" y="436.0" width="1040.0" height="72.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="84.0" y="466.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">per-frame CPU ring</text>
-<text x="84.0" y="488.0" font-size="12.5" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">commands, colors, data, AABBs, clips · 2 in flight</text>
-<rect x="600.0" y="464.0" width="102.9" height="16.0" rx="8" fill="#2F9E63"/>
-<text x="716.9" y="477.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">4 MB · 11%</text>
-<rect x="60.0" y="516.0" width="1040.0" height="72.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="84.0" y="546.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">other</text>
-<text x="84.0" y="568.0" font-size="12.5" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">texture array, command hashes, tile bookkeeping, font atlas</text>
-<rect x="600.0" y="544.0" width="48.9" height="16.0" rx="8" fill="#DD8500"/>
-<text x="662.9" y="557.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1.9 MB · 5%</text>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1160px" height="680px" viewBox="0 0 1160 680" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T15:51:15.306189</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 680 
+L 1160 680 
+L 1160 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15 1 
+L 1145 1 
+Q 1159 1 1159 15 
+L 1159 665 
+Q 1159 679 1145 679 
+L 15 679 
+Q 1 679 1 665 
+L 1 15 
+Q 1 1 15 1 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 72 210 
+L 1088 210 
+Q 1100 210 1100 222 
+L 1100 262 
+Q 1100 274 1088 274 
+L 72 274 
+Q 60 274 60 262 
+L 60 222 
+Q 60 210 72 210 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 72 288 
+L 1088 288 
+Q 1100 288 1100 300 
+L 1100 340 
+Q 1100 352 1088 352 
+L 72 352 
+Q 60 352 60 340 
+L 60 300 
+Q 60 288 72 288 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 72 366 
+L 1088 366 
+Q 1100 366 1100 378 
+L 1100 418 
+Q 1100 430 1088 430 
+L 72 430 
+Q 60 430 60 418 
+L 60 378 
+Q 60 366 72 366 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 72 444 
+L 1088 444 
+Q 1100 444 1100 456 
+L 1100 496 
+Q 1100 508 1088 508 
+L 72 508 
+Q 60 508 60 496 
+L 60 456 
+Q 60 444 72 444 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 72 522 
+L 1088 522 
+Q 1100 522 1100 534 
+L 1100 574 
+Q 1100 586 1088 586 
+L 72 586 
+Q 60 586 60 574 
+L 60 534 
+Q 60 522 72 522 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 60 140 
+L 549.411765 140 
+Q 549.411765 140 549.411765 140 
+L 549.411765 174 
+Q 549.411765 174 549.411765 174 
+L 60 174 
+Q 60 174 60 174 
+L 60 140 
+Q 60 140 60 140 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #7b72e3"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 549.411765 140 
+L 727.667343 140 
+Q 727.667343 140 727.667343 140 
+L 727.667343 174 
+Q 727.667343 174 727.667343 174 
+L 549.411765 174 
+Q 549.411765 174 549.411765 174 
+L 549.411765 140 
+Q 549.411765 140 549.411765 140 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #2f9e63"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 727.667343 140 
+L 883.772819 140 
+Q 883.772819 140 883.772819 140 
+L 883.772819 174 
+Q 883.772819 174 883.772819 174 
+L 727.667343 174 
+Q 727.667343 174 727.667343 174 
+L 727.667343 140 
+Q 727.667343 140 727.667343 140 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #d25b53"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 883.772819 140 
+L 1016.673428 140 
+Q 1016.673428 140 1016.673428 140 
+L 1016.673428 174 
+Q 1016.673428 174 1016.673428 174 
+L 883.772819 174 
+Q 883.772819 174 883.772819 174 
+L 883.772819 140 
+Q 883.772819 140 883.772819 140 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #dd8500"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 1016.673428 140 
+L 1100 140 
+Q 1100 140 1100 140 
+L 1100 174 
+Q 1100 174 1100 174 
+L 1016.673428 174 
+Q 1016.673428 174 1016.673428 174 
+L 1016.673428 140 
+Q 1016.673428 140 1016.673428 140 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 647.5 235 
+L 982.5 235 
+Q 990 235 990 242.5 
+L 990 242.5 
+Q 990 250 982.5 250 
+L 647.5 250 
+Q 640 250 640 242.5 
+L 640 242.5 
+Q 640 235 647.5 235 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #7b72e3"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 647.5 313 
+L 760.326087 313 
+Q 767.826087 313 767.826087 320.5 
+L 767.826087 320.5 
+Q 767.826087 328 760.326087 328 
+L 647.5 328 
+Q 640 328 640 320.5 
+L 640 320.5 
+Q 640 313 647.5 313 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #2f9e63"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 647.5 391 
+L 745.108696 391 
+Q 752.608696 391 752.608696 398.5 
+L 752.608696 398.5 
+Q 752.608696 406 745.108696 406 
+L 647.5 406 
+Q 640 406 640 398.5 
+L 640 398.5 
+Q 640 391 647.5 391 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #d25b53"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 647.5 469 
+L 726.847826 469 
+Q 734.347826 469 734.347826 476.5 
+L 734.347826 476.5 
+Q 734.347826 484 726.847826 484 
+L 647.5 484 
+Q 640 484 640 476.5 
+L 640 476.5 
+Q 640 469 647.5 469 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #dd8500"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 647.5 547 
+L 690.326087 547 
+Q 697.826087 547 697.826087 554.5 
+L 697.826087 554.5 
+Q 697.826087 562 690.326087 562 
+L 647.5 562 
+Q 640 562 640 554.5 
+L 640 554.5 
+Q 640 547 647.5 547 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 68 140 
+L 1092 140 
+Q 1100 140 1100 148 
+L 1100 166 
+Q 1100 174 1092 174 
+L 68 174 
+Q 60 174 60 166 
+L 60 148 
+Q 60 140 68 140 
+L 68 140 
+z
+" clip-path="url(#p22d9a04e19)" style="fill: none; stroke: #e2e8f0; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 20px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="580" y="49.346875" transform="rotate(-0 580 49.346875)">GPU memory at 1280x720</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="580" y="75.569062" transform="rotate(-0 580 75.569062)">every buffer is fixed-capacity, so this is a stable upper bound (od_get_stats, v3.9.1)</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="580" y="661.481562" transform="rotate(-0 580 661.481562)">screenshot is optional (only if allow_screenshot)  ·  the tile cache adds one full-screen texture (+3.7 MB)</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 16px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="60" y="122.38625" transform="rotate(-0 60 122.38625)">≈ 23.7 MB total (24,260 kb)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="304.705882" y="160.625488" transform="rotate(-0 304.705882 160.625488)">46%</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="638.539554" y="160.625488" transform="rotate(-0 638.539554 160.625488)">17%</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="805.720081" y="160.625488" transform="rotate(-0 805.720081 160.625488)">15%</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="950.223124" y="160.625488" transform="rotate(-0 950.223124 160.625488)">13%</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="1058.336714" y="160.625488" transform="rotate(-0 1058.336714 160.625488)">8%</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="236.053516" transform="rotate(-0 84 236.053516)">per-tile node pool</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="84" y="258.21375" transform="rotate(-0 84 258.21375)">720,896 x 16-byte chunks (6 command slots each), fixed</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="1004" y="246.770508" transform="rotate(-0 1004 246.770508)">11.5 MB · 46%</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="313.991406" transform="rotate(-0 84 313.991406)">per-frame CPU ring</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="84" y="336.1725" transform="rotate(-0 84 336.1725)">commands, colors, draw data, AABBs, clips · 2 frames in flight</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="781.826087" y="324.770508" transform="rotate(-0 781.826087 324.770508)">4.2 MB · 17%</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="392.350586" transform="rotate(-0 84 392.350586)">screenshot</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="84" y="414.21375" transform="rotate(-0 84 414.21375)">framebuffer capture (only if allow_screenshot)</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="766.608696" y="402.770508" transform="rotate(-0 766.608696 402.770508)">3.7 MB · 15%</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="470.350586" transform="rotate(-0 84 470.350586)">other</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="84" y="492.1725" transform="rotate(-0 84 492.1725)">font atlas (1792x1792 BC4), glyph table, texture array, command hashes, tile bookkeeping</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="748.347826" y="480.770508" transform="rotate(-0 748.347826 480.770508)">3.1 MB · 13%</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="547.991406" transform="rotate(-0 84 547.991406)">region lists</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="84" y="570.1725" transform="rotate(-0 84 570.1725)">indices · 5x3 regions · scales with resolution</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="711.826087" y="558.770508" transform="rotate(-0 711.826087 558.770508)">1.9 MB · 8%</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p22d9a04e19">
+   <rect x="0" y="0" width="1160" height="680"/>
+  </clipPath>
+ </defs>
 </svg>

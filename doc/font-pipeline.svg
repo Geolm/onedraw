@@ -1,48 +1,315 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img">
-<rect x="0" y="0" width="1200" height="620" rx="16" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="600.0" y="42.0" font-size="20" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Font pipeline</text>
-<text x="600.0" y="68.0" font-size="13.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">baked at build time, decoded on the GPU at init, sampled at draw time</text>
-<text x="150.0" y="128.0" font-size="14" fill="#7B72E3" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">pre-build (build time)</text>
-<rect x="70.0" y="150.0" width="190.0" height="52.0" rx="10" fill="#EEF1F5" stroke="#64748B" stroke-width="1.8"/>
-<text x="165.0" y="181.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">4 fonts x 9 sizes</text>
-<line x1="262.0" y1="176.0" x2="298.0" y2="176.0" stroke="#1E293B" stroke-width="2"/>
-<polygon points="298.0,176.0 291.7,179.0 291.7,173.0" fill="#1E293B"/>
-<rect x="300.0" y="150.0" width="190.0" height="52.0" rx="10" fill="#DBEAFE" stroke="#3D6BD1" stroke-width="1.8"/>
-<text x="395.0" y="181.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">stb_truetype</text>
-<line x1="492.0" y1="176.0" x2="528.0" y2="176.0" stroke="#1E293B" stroke-width="2"/>
-<polygon points="528.0,176.0 521.7,179.0 521.7,173.0" fill="#1E293B"/>
-<rect x="530.0" y="150.0" width="190.0" height="52.0" rx="10" fill="#D7F0E2" stroke="#2F9E63" stroke-width="1.8"/>
-<text x="625.0" y="181.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">one atlas (BC4)</text>
-<line x1="722.0" y1="176.0" x2="758.0" y2="176.0" stroke="#1E293B" stroke-width="2"/>
-<polygon points="758.0,176.0 751.7,179.0 751.7,173.0" fill="#1E293B"/>
-<rect x="760.0" y="150.0" width="190.0" height="52.0" rx="10" fill="#E9E6FB" stroke="#7B72E3" stroke-width="1.8"/>
-<text x="855.0" y="181.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">bc_packed</text>
-<line x1="952.0" y1="176.0" x2="988.0" y2="176.0" stroke="#1E293B" stroke-width="2"/>
-<polygon points="988.0,176.0 981.7,179.0 981.7,173.0" fill="#1E293B"/>
-<rect x="990.0" y="150.0" width="190.0" height="52.0" rx="10" fill="#FDEBD3" stroke="#DD8500" stroke-width="1.8"/>
-<text x="1085.0" y="181.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">headers</text>
-<line x1="215.0" y1="208.0" x2="215.0" y2="258.0" stroke="#64748B" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="228.0" y="228.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">-&gt; default_font_atlas.h (bc_packed stream) + default_font.h (36 faces, 234 glyphs, plain C, no runtime dep)</text>
-<text x="150.0" y="300.0" font-size="14" fill="#2F9E63" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">runtime</text>
-<rect x="70.0" y="320.0" width="190.0" height="52.0" rx="10" fill="#EEF1F5" stroke="#64748B" stroke-width="1.8"/>
-<text x="165.0" y="351.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">od_draw_text</text>
-<line x1="262.0" y1="346.0" x2="298.0" y2="346.0" stroke="#1E293B" stroke-width="2"/>
-<polygon points="298.0,346.0 291.7,349.0 291.7,343.0" fill="#1E293B"/>
-<rect x="300.0" y="320.0" width="190.0" height="52.0" rx="10" fill="#DBEAFE" stroke="#3D6BD1" stroke-width="1.8"/>
-<text x="395.0" y="351.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">pick face + scale</text>
-<line x1="492.0" y1="346.0" x2="528.0" y2="346.0" stroke="#1E293B" stroke-width="2"/>
-<polygon points="528.0,346.0 521.7,349.0 521.7,343.0" fill="#1E293B"/>
-<rect x="530.0" y="320.0" width="190.0" height="52.0" rx="10" fill="#D7F0E2" stroke="#2F9E63" stroke-width="1.8"/>
-<text x="625.0" y="351.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">char per code point</text>
-<line x1="722.0" y1="346.0" x2="758.0" y2="346.0" stroke="#1E293B" stroke-width="2"/>
-<polygon points="758.0,346.0 751.7,349.0 751.7,343.0" fill="#1E293B"/>
-<rect x="760.0" y="320.0" width="190.0" height="52.0" rx="10" fill="#FDEBD3" stroke="#DD8500" stroke-width="1.8"/>
-<text x="855.0" y="351.0" font-size="13.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">sample + invert = SDF</text>
-<rect x="60.0" y="430.0" width="1080.0" height="172.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="90.0" y="465.0" font-size="13" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">a face is a (font, pixel size) pair: 4 fonts x 9 sizes = 36 faces share one BC4 atlas, with a 36 x 256-entry</text>
-<text x="90.0" y="488.0" font-size="13" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">glyph table (216 KiB). the atlas ships as a bc_packed stream: at init a 64-thread compute pass decodes it into</text>
-<text x="90.0" y="511.0" font-size="13" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">standard BC4 blocks, which are uploaded into the texture — the decode is lossless, so the sampled coverage is</text>
-<text x="90.0" y="534.0" font-size="13" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">bit-identical to a direct upload. a requested size picks the smallest baked size at or above the physical size</text>
-<text x="90.0" y="557.0" font-size="13" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">and scales the glyph by the ratio, so text is only ever minified, never magnified below it. at draw time the UV</text>
-<text x="90.0" y="580.0" font-size="13" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">is computed from the pixel, the atlas sampled, and the coverage inverted to act as a distance-like mask.</text>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1200px" height="620px" viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T15:51:15.420500</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 620 
+L 1200 620 
+L 1200 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15 1 
+L 1185 1 
+Q 1199 1 1199 15 
+L 1199 605 
+Q 1199 619 1185 619 
+L 15 619 
+Q 1 619 1 605 
+L 1 15 
+Q 1 1 15 1 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 72 428 
+L 1128 428 
+Q 1140 428 1140 440 
+L 1140 576 
+Q 1140 588 1128 588 
+L 72 588 
+Q 60 588 60 576 
+L 60 440 
+Q 60 428 72 428 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 80 140 
+L 250 140 
+Q 260 140 260 150 
+L 260 182 
+Q 260 192 250 192 
+L 80 192 
+Q 70 192 70 182 
+L 70 150 
+Q 70 140 80 140 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #eef1f5; stroke: #64748b; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 308 140 
+L 478 140 
+Q 488 140 488 150 
+L 488 182 
+Q 488 192 478 192 
+L 308 192 
+Q 298 192 298 182 
+L 298 150 
+Q 298 140 308 140 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #dbeafe; stroke: #3d6bd1; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 536 140 
+L 706 140 
+Q 716 140 716 150 
+L 716 182 
+Q 716 192 706 192 
+L 536 192 
+Q 526 192 526 182 
+L 526 150 
+Q 526 140 536 140 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #d7f0e2; stroke: #2f9e63; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 764 140 
+L 934 140 
+Q 944 140 944 150 
+L 944 182 
+Q 944 192 934 192 
+L 764 192 
+Q 754 192 754 182 
+L 754 150 
+Q 754 140 764 140 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #e9e6fb; stroke: #7b72e3; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 992 140 
+L 1162 140 
+Q 1172 140 1172 150 
+L 1172 182 
+Q 1172 192 1162 192 
+L 992 192 
+Q 982 192 982 182 
+L 982 150 
+Q 982 140 992 140 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #fdebd3; stroke: #dd8500; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 80 308 
+L 250 308 
+Q 260 308 260 318 
+L 260 350 
+Q 260 360 250 360 
+L 80 360 
+Q 70 360 70 350 
+L 70 318 
+Q 70 308 80 308 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #eef1f5; stroke: #64748b; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 308 308 
+L 478 308 
+Q 488 308 488 318 
+L 488 350 
+Q 488 360 478 360 
+L 308 360 
+Q 298 360 298 350 
+L 298 318 
+Q 298 308 308 308 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #dbeafe; stroke: #3d6bd1; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 536 308 
+L 706 308 
+Q 716 308 716 318 
+L 716 350 
+Q 716 360 706 360 
+L 536 360 
+Q 526 360 526 350 
+L 526 318 
+Q 526 308 536 308 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #d7f0e2; stroke: #2f9e63; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 764 308 
+L 934 308 
+Q 944 308 944 318 
+L 944 350 
+Q 944 360 934 360 
+L 764 360 
+Q 754 360 754 350 
+L 754 318 
+Q 754 308 764 308 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #fdebd3; stroke: #dd8500; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 262 166 
+Q 279 166 293.763932 166 
+" clip-path="url(#pcf2bb7e3d2)" style="fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 286.563932 162.4 
+L 293.763932 166 
+L 286.563932 169.6 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 490 166 
+Q 507 166 521.763932 166 
+" clip-path="url(#pcf2bb7e3d2)" style="fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 514.563932 162.4 
+L 521.763932 166 
+L 514.563932 169.6 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 718 166 
+Q 735 166 749.763932 166 
+" clip-path="url(#pcf2bb7e3d2)" style="fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 742.563932 162.4 
+L 749.763932 166 
+L 742.563932 169.6 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 946 166 
+Q 963 166 977.763932 166 
+" clip-path="url(#pcf2bb7e3d2)" style="fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 970.563932 162.4 
+L 977.763932 166 
+L 970.563932 169.6 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 262 334 
+Q 279 334 293.763932 334 
+" clip-path="url(#pcf2bb7e3d2)" style="fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 286.563932 330.4 
+L 293.763932 334 
+L 286.563932 337.6 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 490 334 
+Q 507 334 521.763932 334 
+" clip-path="url(#pcf2bb7e3d2)" style="fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 514.563932 330.4 
+L 521.763932 334 
+L 514.563932 337.6 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 718 334 
+Q 735 334 749.763932 334 
+" clip-path="url(#pcf2bb7e3d2)" style="fill: none; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 742.563932 330.4 
+L 749.763932 334 
+L 742.563932 337.6 
+z
+" clip-path="url(#pcf2bb7e3d2)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 20px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="600" y="49.404688" transform="rotate(-0 600 49.404688)">Font pipeline</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="600" y="75.655547" transform="rotate(-0 600 75.655547)">baked at build time, decoded on the GPU at init, sampled at draw time</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #7b72e3" x="70" y="125.648164" transform="rotate(-0 70 125.648164)">pre-build (build time)</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="165" y="170.770508" transform="rotate(-0 165 170.770508)">4 fonts x 9 sizes</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="393" y="170.475469" transform="rotate(-0 393 170.475469)">stb_truetype</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="621" y="170.563828" transform="rotate(-0 621 170.563828)">one atlas (BC4)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="849" y="170.513047" transform="rotate(-0 849 170.513047)">bc_packed</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="1077" y="170.770508" transform="rotate(-0 1077 170.770508)">headers</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="70" y="219.480469" transform="rotate(-0 70 219.480469)">leaves the headers:</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="70" y="241.040313" transform="rotate(-0 70 241.040313)">default_font_atlas.h (bc_packed stream)  +  default_font.h (36 faces, 234 glyphs, plain C)</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2f9e63" x="70" y="289.915527" transform="rotate(-0 70 289.915527)">runtime</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="165" y="338.770508" transform="rotate(-0 165 338.770508)">od_draw_text</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="393" y="338.513047" transform="rotate(-0 393 338.513047)">pick face + scale</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="621" y="338.513047" transform="rotate(-0 621 338.513047)">char per code point</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="849" y="338.513047" transform="rotate(-0 849 338.513047)">sample + invert = SDF</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="90" y="461.520156" transform="rotate(-0 90 461.520156)">a face is a (font, pixel size) pair: 4 fonts x 9 sizes = 36 faces share one 1792x1792 BC4 atlas (1.61 MB raw,</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="90" y="484.436875" transform="rotate(-0 90 484.436875)">666 KB packed) plus a 36 x 256-entry glyph table (180 KiB). the atlas ships as a bc_packed stream: at init a</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="90" y="507.520156" transform="rotate(-0 90 507.520156)">64-thread compute pass decodes it into standard BC4 blocks, uploaded into the atlas texture in the same command</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="90" y="530.436875" transform="rotate(-0 90 530.436875)">buffer - the decode is lossless, so the sampled coverage is bit-identical to a direct upload. a requested size</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="90" y="553.436875" transform="rotate(-0 90 553.436875)">picks the smallest baked size at or above the physical size and scales the glyph by the ratio, so text is only</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="90" y="576.436875" transform="rotate(-0 90 576.436875)">ever minified. at draw time the UV is computed from the pixel, the atlas sampled, and the coverage inverted.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pcf2bb7e3d2">
+   <rect x="0" y="0" width="1200" height="620"/>
+  </clipPath>
+ </defs>
 </svg>
