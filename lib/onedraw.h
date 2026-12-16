@@ -36,8 +36,8 @@
 #include <stdbool.h>
 
 #define ONEDRAW_MAJOR_VERSION   (3)
-#define ONEDRAW_MINOR_VERSION   (9)
-#define ONEDRAW_PATCH           (1)
+#define ONEDRAW_MINOR_VERSION   (10)
+#define ONEDRAW_PATCH           (0)
 
 #define OD_MAX_POLYGON_VERTICES (255)
 
@@ -140,6 +140,7 @@ bool od_is_supported(void);
 //                               the sRGB backbuffer path is not tested yet (no sRGB setup available)
 //      [atlas]
 //          [width]             width of all textures in the array, if 0 (undefined) the array won't be created
+//                              (od_create_atlas can allocate it later)
 //          [height]
 //          [num_slices]        must be <= 256. each quad can use a specific slice.
 //      [allow_offscreen]       if true, a library-owned offscreen render target is allocated (4 bytes per
@@ -151,11 +152,20 @@ bool od_is_supported(void);
 struct onedraw* od_init(onedraw_def* def);
 
 //-----------------------------------------------------------------------------------------------------------------------------
+// Creates the texture array after od_init (when the atlas size is only known later, e.g.
+// after a parse). The atlas of onedraw_def is fixed at od_init; width, height or slice_count
+// at 0 does nothing. A previous atlas (from onedraw_def or an earlier call) is released and
+// replaced: the draw commands already emitted on the current frame are not re-validated.
+//      [width, height]        size of each slice, in texels
+//      [slice_count]          must be <= 256
+void od_create_atlas(struct onedraw* r, uint32_t width, uint32_t height, uint32_t slice_count);
+
+//-----------------------------------------------------------------------------------------------------------------------------
 // Uploads (or replaces) a slice of the texture array
 //      [pixel_data]            pointer to the pixel data in PixelFormatRGBA8Unorm_sRGB format
 //      [slice_index]           must be < num_slices
 //
-// requires the atlas to be allocated (see onedraw_def::atlas in od_init)
+// requires the atlas to be allocated (see onedraw_def::atlas in od_init or od_create_atlas)
 //
 // warning: textures are stored in shared memory.
 //          updating a slice while it’s being sampled by the GPU may cause flickering or corruption.
@@ -169,7 +179,7 @@ void od_upload_slice(struct onedraw* r, const void* pixel_data, uint32_t slice_i
 //      [x, y]                  top-left corner of the region, in texels
 //      [width, height]         size of the region, in texels, must fit inside the slice
 //
-// requires the atlas to be allocated (see onedraw_def::atlas in od_init)
+// requires the atlas to be allocated (see onedraw_def::atlas in od_init or od_create_atlas)
 //
 // invalidates the tile cache, same as od_upload_slice
 //
@@ -557,7 +567,7 @@ void od_draw_md_string(struct onedraw* r, float x, float y, const char* text, si
 //      [slice_index]           index of the texture in the array
 //      [srgb_color]            color that will multiply by the texture's fragment
 //
-// requires the atlas to be allocated (see onedraw_def::atlas in od_init)
+// requires the atlas to be allocated (see onedraw_def::atlas in od_init or od_create_atlas)
 void od_draw_quad(struct onedraw* r, float x0, float y0, float x1, float y1, od_quad_uv uv, uint32_t slice_index, draw_color srgb_color);
 
 //-----------------------------------------------------------------------------------------------------------------------------
@@ -567,7 +577,7 @@ void od_draw_quad(struct onedraw* r, float x0, float y0, float x1, float y1, od_
 //      [angle]                 angle in radians
 //      [uv]                    top-left and bottom right uv, must be [0; 1]
 //
-// requires the atlas to be allocated (see onedraw_def::atlas in od_init)
+// requires the atlas to be allocated (see onedraw_def::atlas in od_init or od_create_atlas)
 void od_draw_oriented_quad(struct onedraw* r, float cx, float cy, float width, float height, float angle, od_quad_uv uv, uint32_t slice_index, draw_color srgb_color);
 
 //-----------------------------------------------------------------------------------------------------------------------------
