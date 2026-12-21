@@ -55,13 +55,20 @@ static inline float2 obb_transform(obb obox, float2 point)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// slab test
-bool intersection_aabb_ray(aabb box, float2 origin, float2 direction)
+// slab test : does the ray origin + t * direction, for t in [0, t_limit], reach the box
+static inline bool intersection_aabb_slab(aabb box, float2 origin, float2 direction, float t_limit)
 {
     float tmin = 0.f;
-    float tmax = 1e10f;
+    float tmax = t_limit;
     for (int i = 0; i < 2; i++)
     {
+        if (direction[i] == 0.f)
+        {
+            if (origin[i] < box.min[i] || origin[i] > box.max[i])
+                return false;
+            continue;
+        }
+
         float inv_dir = 1.f / direction[i];
         float t1 = (box.min[i] - origin[i]) * inv_dir;
         float t2 = (box.max[i] - origin[i]) * inv_dir;
@@ -80,6 +87,18 @@ bool intersection_aabb_ray(aabb box, float2 origin, float2 direction)
             return false;
     }
     return true;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+static inline bool intersection_aabb_ray(aabb box, float2 origin, float2 direction)
+{
+    return intersection_aabb_slab(box, origin, direction, 1e10f);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+static inline bool intersection_aabb_segment(aabb box, float2 p0, float2 p1)
+{
+    return intersection_aabb_slab(box, p0, p1 - p0, 1.f);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -330,6 +349,46 @@ bool is_aabb_inside_pie(float2 center, float2 direction, float2 aperture, float 
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
+static inline bool point_in_polygon(constant float* data, uint32_t num, float2 point)
+{
+    bool inside = false;
+
+    for (uint32_t i = 0, j = num - 1; i < num; j = i, ++i)
+    {
+        float2 vi = float2(data[2 * i], data[2 * i + 1]);
+        float2 vj = float2(data[2 * j], data[2 * j + 1]);
+
+        if ((vi.y > point.y) != (vj.y > point.y) &&
+            point.x < (vj.x - vi.x) * (point.y - vi.y) / (vj.y - vi.y) + vi.x)
+            inside = !inside;
+    }
+
+    return inside;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+static inline bool intersection_aabb_polygon(aabb box, constant float* data, uint32_t num)
+{
+    float2 prev = float2(data[2 * (num - 1)], data[2 * (num - 1) + 1]);
+
+    for (uint32_t i = 0; i < num; ++i)
+    {
+        float2 v = float2(data[2 * i], data[2 * i + 1]);
+
+        if (all(v >= box.min) && all(v <= box.max))
+            return true;
+
+        if (intersection_aabb_segment(box, prev, v))
+            return true;
+
+        prev = v;
+    }
+
+    // no vertex in the box and no edge crosses it : the box is either fully inside or fully outside
+    return point_in_polygon(data, num, box.min);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
 // returns true if the command intersects with the tile
 // ---------------------------------------------------------------------------------------------------------------------------
 bool intersection_tile_command(aabb tile_aabb, draw_command cmd, sdf_operator op, constant float* data, float aabb_margin)
@@ -436,13 +495,26 @@ bool intersection_tile_command(aabb tile_aabb, draw_command cmd, sdf_operator op
             break;
         }
 
+        case primitive_polygon :
+        {
+            uint32_t num = cmd.extra;
+
+            if (num < 3)
+                intersection = true;
+            else
+            {
+                aabb tile_polygon = aabb_grow(tile_enlarge_aabb, float2(max(data[2 * num], 0.f)));
+                intersection = intersection_aabb_polygon(tile_polygon, data, num);
+            }
+            break;
+        }
+
         case begin_group:
         case end_group:
         case primitive_aabox :
         case primitive_blurred_box :
         case primitive_quad:
-        case primitive_char :
-        case primitive_polygon : intersection = true; break;
+        case primitive_char : intersection = true; break;
         default : intersection = false; break;
     }
 

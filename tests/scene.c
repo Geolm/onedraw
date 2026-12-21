@@ -520,13 +520,14 @@ void scene_draw(struct onedraw* r, uint32_t frame_count)
         od_draw_text(r, (CANVAS_WIDTH - width) * .5f, CANVAS_HEIGHT - 158.f, glyph_set, od_font_regular, size, miya_black);
     }
 
-    // the filled polygon : a rounded five-point star (10 vertices, concave), in the free space below
-    // the sector_ring slot, between the second and third rows of feature shapes
+    // the filled polygon : a large rounded five-point star (10 vertices, concave), sized so its central
+    // tiles have no vertex and no edge crossing them -- binning keeps them only through the fully-inside
+    // test -- while its diagonal edges and vertices exercise the other two polygon culling paths
     {
-        const float cx = 1040.f;
-        const float cy = 750.f;
-        const float outer = 42.f;
-        const float inner = 19.f;
+        const float cx = 450.f;
+        const float cy = 850.f;
+        const float outer = 80.f;
+        const float inner = 36.f;
 
         float star[20];
         for (uint32_t i = 0; i < 10; ++i)
@@ -538,7 +539,7 @@ void scene_draw(struct onedraw* r, uint32_t frame_count)
         }
 
         od_draw_polygon(r, star, 10, 6.f, miya_yellow);
-        od_draw_text(r, cx - 52.f, cy - 74.f, "polygon", od_font_regular, LABEL_SIZE, miya_brown);
+        od_draw_text(r, cx - 270.f, cy - 24.f, "polygon", od_font_regular, LABEL_SIZE, miya_brown);
     }
 
     // the inline markdown feature : one line per syntax rule (styles, nesting with bold winning,

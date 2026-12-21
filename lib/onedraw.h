@@ -36,8 +36,8 @@
 #include <stdbool.h>
 
 #define ONEDRAW_MAJOR_VERSION   (3)
-#define ONEDRAW_MINOR_VERSION   (9)
-#define ONEDRAW_PATCH           (1)
+#define ONEDRAW_MINOR_VERSION   (10)
+#define ONEDRAW_PATCH           (0)
 
 #define OD_MAX_POLYGON_VERTICES (255)
 
@@ -464,8 +464,8 @@ void od_draw_triangle_ring(struct onedraw* r, const float* vertices, float round
 //
 // Vertices closer than half a pixel to the previous kept one are dropped; a loop reduced to 3 vertices is drawn as a
 // triangle, fewer than 3 log and draw nothing.
-// The polygon is culled by its bounding box only and every pixel of the tiles it touches evaluates all its edges:
-// keep polygons small (few vertices, compact bounding box), split large ones.
+// Binning culls a tile unless a vertex lies in it, an edge crosses it, or the tile lies fully inside the polygon
+// (the test box is grown by the anti-aliasing width and the roundness, so the anti-aliased fringe is never missed).
 void od_draw_polygon(struct onedraw* r, const float* vertices, uint32_t num_vertices, float roundness, draw_color srgb_color);
 
 //-----------------------------------------------------------------------------------------------------------------------------

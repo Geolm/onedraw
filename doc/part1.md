@@ -8,6 +8,7 @@ Binning is the step that generates the **per-tile lists** of draw commands. It w
 * **discs** → distance-to-nearest-point (plus a "ring" test for hollow ones)
 * **pies / arcs** → disc test + a ray / angular slab test
 * **triangles** → SAT on the three edges, plus an all-vertices-inside shortcut
+* **polygons** → a vertex in the tile, an edge crossing it (slab test), or the tile fully inside the polygon
 * **ellipses** → the tile is mapped into the ellipse's local space, then treated as a circle
 
 Three extra factors are folded into the same test, and each of them makes the effective bounds of a command *bigger* than its mathematical bounds:
