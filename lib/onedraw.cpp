@@ -537,7 +537,17 @@ void od_init_offscreen_resources(struct onedraw* r)
 //----------------------------------------------------------------------------------------------------------------------------
 void od_create_atlas(struct onedraw* r, uint32_t width, uint32_t height, uint32_t slice_count)
 {
-    assert_msg(slice_count < UINT8_MAX, "too many slices");
+    assert_msg(slice_count <= 256, "too many slices");
+
+    if (width == 0 || height == 0 || slice_count == 0)
+        return;
+
+    if (r->rasterizer.atlas != nullptr)
+    {
+        r->rasterizer.atlas->release();
+        r->rasterizer.atlas = nullptr;
+    }
+
     MTL::TextureDescriptor* desc = MTL::TextureDescriptor::alloc()->init();
     desc->setTextureType(MTL::TextureType2DArray);
     desc->setPixelFormat(MTL::PixelFormat::PixelFormatRGBA8Unorm_sRGB);
@@ -552,7 +562,7 @@ void od_create_atlas(struct onedraw* r, uint32_t width, uint32_t height, uint32_
     desc->release();
 
     if (r->rasterizer.atlas == nullptr)
-        od_log(r, "can't create texture array (width:%u height:%u slice_count%u)", width, height, slice_count);
+        od_log(r, "can't create texture array (width:%u height:%u slice_count:%u)", width, height, slice_count);
 }
 
 //----------------------------------------------------------------------------------------------------------------------------

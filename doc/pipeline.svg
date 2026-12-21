@@ -1,58 +1,364 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 680" width="1440" height="680" role="img">
-<rect x="0" y="0" width="1440" height="680" rx="16" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="720.0" y="42.0" font-size="20" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">GPU-driven pipeline</text>
-<text x="720.0" y="68.0" font-size="13.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">a short chain of compute kernels, ending in one indirect draw (two when the tile cache is on)</text>
-<text x="720.0" y="658.0" font-size="13" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">no full-screen pass and no CPU work after od_end_frame() — the GPU decides what to draw</text>
-<rect x="70.0" y="150.0" width="300.0" height="110.0" rx="12" fill="#E9E6FB" stroke="#7B72E3" stroke-width="1.8"/>
-<circle cx="90" cy="170" r="10" fill="#7B72E3"/>
-<text x="90.0" y="174.0" font-size="11.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">0</text>
-<text x="108.0" y="175.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">draw commands</text>
-<text x="108.0" y="200.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">CPU writes a flat list</text>
-<text x="108.0" y="216.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">into a double-buffered ring</text>
-<rect x="400.0" y="150.0" width="300.0" height="110.0" rx="12" fill="#D6F0ED" stroke="#2A9D8F" stroke-width="1.8"/>
-<circle cx="420" cy="170" r="10" fill="#2A9D8F"/>
-<text x="420.0" y="174.0" font-size="11.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1</text>
-<text x="438.0" y="175.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">hash commands</text>
-<text x="438.0" y="200.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">one content hash per command,</text>
-<text x="438.0" y="216.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">feeds the tile cache</text>
-<rect x="730.0" y="150.0" width="300.0" height="110.0" rx="12" fill="#D7F0E2" stroke="#2F9E63" stroke-width="1.8"/>
-<circle cx="750" cy="170" r="10" fill="#2F9E63"/>
-<text x="750.0" y="174.0" font-size="11.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">2</text>
-<text x="768.0" y="175.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">region bin</text>
-<text x="768.0" y="200.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">fused predicate + scan + scatter,</text>
-<text x="768.0" y="216.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">one threadgroup per region</text>
-<rect x="1060.0" y="150.0" width="300.0" height="110.0" rx="12" fill="#FDEBD3" stroke="#DD8500" stroke-width="1.8"/>
-<circle cx="1080" cy="170" r="10" fill="#DD8500"/>
-<text x="1080.0" y="174.0" font-size="11.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">3</text>
-<text x="1098.0" y="175.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">tile bin</text>
-<text x="1098.0" y="200.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">walk the region list per tile,</text>
-<text x="1098.0" y="216.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">build the chunk list, head in a register</text>
-<line x1="372.0" y1="205.0" x2="398.0" y2="205.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="398.0,205.0 391.7,208.0 391.7,202.0" fill="#1E293B"/>
-<line x1="702.0" y1="205.0" x2="728.0" y2="205.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="728.0,205.0 721.7,208.0 721.7,202.0" fill="#1E293B"/>
-<line x1="1032.0" y1="205.0" x2="1058.0" y2="205.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="1058.0,205.0 1051.7,208.0 1051.7,202.0" fill="#1E293B"/>
-<rect x="1060.0" y="380.0" width="300.0" height="110.0" rx="12" fill="#F9DCD9" stroke="#D25B53" stroke-width="1.8"/>
-<circle cx="1080" cy="400" r="10" fill="#D25B53"/>
-<text x="1080.0" y="404.0" font-size="11.5" fill="white" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">4</text>
-<text x="1098.0" y="405.0" font-size="15.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">write ICB</text>
-<text x="1098.0" y="430.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">count the dirty and the clean tiles,</text>
-<text x="1098.0" y="446.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">write the two indirect buffers</text>
-<line x1="1210.0" y1="262.0" x2="1210.0" y2="378.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="1210.0,378.0 1207.0,371.7 1213.0,371.7" fill="#1E293B"/>
-<rect x="790.0" y="530.0" width="230.0" height="100.0" rx="12" fill="#F9DCD9" stroke="#D25B53" stroke-width="1.8"/>
-<text x="905.0" y="563.0" font-size="14.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">indirect draw</text>
-<text x="905.0" y="583.0" font-size="13" fill="#D25B53" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">dirty tiles</text>
-<text x="905.0" y="603.0" font-size="11.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">re-shade every tile that changed</text>
-<text x="905.0" y="619.0" font-size="11.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">and store it in the cache (when on)</text>
-<rect x="1080.0" y="530.0" width="230.0" height="100.0" rx="12" fill="#D7F0E2" stroke="#2F9E63" stroke-width="1.8" stroke-dasharray="7 5"/>
-<text x="1195.0" y="563.0" font-size="14.5" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">indirect draw</text>
-<text x="1195.0" y="583.0" font-size="13" fill="#2F9E63" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">clean tiles (opt-in cache)</text>
-<text x="1195.0" y="603.0" font-size="11.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">redraw the unchanged tiles from</text>
-<text x="1195.0" y="619.0" font-size="11.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">the cache, the walk is skipped</text>
-<line x1="1130.0" y1="492.0" x2="905.0" y2="528.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="905.0,528.0 910.7,524.0 911.7,530.0" fill="#1E293B"/>
-<line x1="1290.0" y1="492.0" x2="1195.0" y2="528.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="1195.0,528.0 1199.8,522.9 1202.0,528.6" fill="#1E293B"/>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1440px" height="680px" viewBox="0 0 1440 680" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T15:51:15.387667</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 680 
+L 1440 680 
+L 1440 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15 1 
+L 1425 1 
+Q 1439 1 1439 15 
+L 1439 665 
+Q 1439 679 1425 679 
+L 15 679 
+Q 1 679 1 665 
+L 1 15 
+Q 1 1 15 1 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 82 152 
+L 358 152 
+Q 370 152 370 164 
+L 370 252 
+Q 370 264 358 264 
+L 82 264 
+Q 70 264 70 252 
+L 70 164 
+Q 70 152 82 152 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #e9e6fb; stroke: #7b72e3; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 412 152 
+L 688 152 
+Q 700 152 700 164 
+L 700 252 
+Q 700 264 688 264 
+L 412 264 
+Q 400 264 400 252 
+L 400 164 
+Q 400 152 412 152 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #d6f0ed; stroke: #2a9d8f; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 742 152 
+L 1018 152 
+Q 1030 152 1030 164 
+L 1030 252 
+Q 1030 264 1018 264 
+L 742 264 
+Q 730 264 730 252 
+L 730 164 
+Q 730 152 742 152 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #d7f0e2; stroke: #2f9e63; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 1072 152 
+L 1348 152 
+Q 1360 152 1360 164 
+L 1360 252 
+Q 1360 264 1348 264 
+L 1072 264 
+Q 1060 264 1060 252 
+L 1060 164 
+Q 1060 152 1072 152 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #fdebd3; stroke: #dd8500; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 1072 386 
+L 1348 386 
+Q 1360 386 1360 398 
+L 1360 486 
+Q 1360 498 1348 498 
+L 1072 498 
+Q 1060 498 1060 486 
+L 1060 398 
+Q 1060 386 1072 386 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #f9dcd9; stroke: #d25b53; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 802 542 
+L 1008 542 
+Q 1020 542 1020 554 
+L 1020 622 
+Q 1020 634 1008 634 
+L 802 634 
+Q 790 634 790 622 
+L 790 554 
+Q 790 542 802 542 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #f9dcd9; stroke: #d25b53; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 1092 542 
+L 1298 542 
+Q 1310 542 1310 554 
+L 1310 622 
+Q 1310 634 1298 634 
+L 1092 634 
+Q 1080 634 1080 622 
+L 1080 554 
+Q 1080 542 1092 542 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #d7f0e2; stroke-dasharray: 10.8,9; stroke-dashoffset: 0; stroke: #2f9e63; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 92 166 
+C 94.652031 166 97.195799 167.053663 99.071068 168.928932 
+C 100.946337 170.804201 102 173.347969 102 176 
+C 102 178.652031 100.946337 181.195799 99.071068 183.071068 
+C 97.195799 184.946337 94.652031 186 92 186 
+C 89.347969 186 86.804201 184.946337 84.928932 183.071068 
+C 83.053663 181.195799 82 178.652031 82 176 
+C 82 173.347969 83.053663 170.804201 84.928932 168.928932 
+C 86.804201 167.053663 89.347969 166 92 166 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #7b72e3"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 422 166 
+C 424.652031 166 427.195799 167.053663 429.071068 168.928932 
+C 430.946337 170.804201 432 173.347969 432 176 
+C 432 178.652031 430.946337 181.195799 429.071068 183.071068 
+C 427.195799 184.946337 424.652031 186 422 186 
+C 419.347969 186 416.804201 184.946337 414.928932 183.071068 
+C 413.053663 181.195799 412 178.652031 412 176 
+C 412 173.347969 413.053663 170.804201 414.928932 168.928932 
+C 416.804201 167.053663 419.347969 166 422 166 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #2a9d8f"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 752 166 
+C 754.652031 166 757.195799 167.053663 759.071068 168.928932 
+C 760.946337 170.804201 762 173.347969 762 176 
+C 762 178.652031 760.946337 181.195799 759.071068 183.071068 
+C 757.195799 184.946337 754.652031 186 752 186 
+C 749.347969 186 746.804201 184.946337 744.928932 183.071068 
+C 743.053663 181.195799 742 178.652031 742 176 
+C 742 173.347969 743.053663 170.804201 744.928932 168.928932 
+C 746.804201 167.053663 749.347969 166 752 166 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #2f9e63"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 1082 166 
+C 1084.652031 166 1087.195799 167.053663 1089.071068 168.928932 
+C 1090.946337 170.804201 1092 173.347969 1092 176 
+C 1092 178.652031 1090.946337 181.195799 1089.071068 183.071068 
+C 1087.195799 184.946337 1084.652031 186 1082 186 
+C 1079.347969 186 1076.804201 184.946337 1074.928932 183.071068 
+C 1073.053663 181.195799 1072 178.652031 1072 176 
+C 1072 173.347969 1073.053663 170.804201 1074.928932 168.928932 
+C 1076.804201 167.053663 1079.347969 166 1082 166 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #dd8500"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 1082 400 
+C 1084.652031 400 1087.195799 401.053663 1089.071068 402.928932 
+C 1090.946337 404.804201 1092 407.347969 1092 410 
+C 1092 412.652031 1090.946337 415.195799 1089.071068 417.071068 
+C 1087.195799 418.946337 1084.652031 420 1082 420 
+C 1079.347969 420 1076.804201 418.946337 1074.928932 417.071068 
+C 1073.053663 415.195799 1072 412.652031 1072 410 
+C 1072 407.347969 1073.053663 404.804201 1074.928932 402.928932 
+C 1076.804201 401.053663 1079.347969 400 1082 400 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #d25b53"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 372 210 
+Q 386 210 397.540325 210 
+" clip-path="url(#p35d2473fbe)" style="fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 388.900325 205.68 
+L 397.540325 210 
+L 388.900325 214.32 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 702 210 
+Q 716 210 727.540325 210 
+" clip-path="url(#p35d2473fbe)" style="fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 718.900325 205.68 
+L 727.540325 210 
+L 718.900325 214.32 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 1032 210 
+Q 1046 210 1057.540325 210 
+" clip-path="url(#p35d2473fbe)" style="fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 1048.900325 205.68 
+L 1057.540325 210 
+L 1048.900325 214.32 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 1210 264 
+Q 1210 324 1210 381.540325 
+" clip-path="url(#p35d2473fbe)" style="fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 1214.32 372.900325 
+L 1210 381.540325 
+L 1205.68 372.900325 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 1130 500 
+Q 1017.5 520 907.421704 539.569475 
+" clip-path="url(#p35d2473fbe)" style="fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 916.684468 542.310497 
+L 907.421704 539.569475 
+L 915.17218 533.803877 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 1290 500 
+Q 1242.5 520 1197.266923 539.045506 
+" clip-path="url(#p35d2473fbe)" style="fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 1206.906259 539.674158 
+L 1197.266923 539.045506 
+L 1203.553447 531.711229 
+z
+" clip-path="url(#p35d2473fbe)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 20px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="720" y="49.404688" transform="rotate(-0 720 49.404688)">GPU-driven pipeline</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="720" y="75.569062" transform="rotate(-0 720 75.569062)">a short chain of compute kernels, ending in one indirect draw (two when the tile cache is on)</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="720" y="661.520156" transform="rotate(-0 720 661.520156)">no full-screen pass and no CPU work after od_end_frame() — the GPU decides what to draw</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="92" y="179.335449" transform="rotate(-0 92 179.335449)">0</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="110" y="181.350586" transform="rotate(-0 110 181.350586)">draw commands</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="110" y="207.480469" transform="rotate(-0 110 207.480469)">CPU writes a flat list</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="110" y="223.1725" transform="rotate(-0 110 223.1725)">into a double-buffered ring</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="422" y="179.335449" transform="rotate(-0 422 179.335449)">1</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="440" y="181.350586" transform="rotate(-0 440 181.350586)">hash commands</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="440" y="207.249375" transform="rotate(-0 440 207.249375)">one content hash per command,</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="440" y="223.480469" transform="rotate(-0 440 223.480469)">feeds the tile cache</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="752" y="179.335449" transform="rotate(-0 752 179.335449)">2</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="770" y="180.991406" transform="rotate(-0 770 180.991406)">region bin</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="770" y="207.249375" transform="rotate(-0 770 207.249375)">fused predicate + scan + scatter,</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="770" y="223.1725" transform="rotate(-0 770 223.1725)">one threadgroup per region</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="1082" y="179.335449" transform="rotate(-0 1082 179.335449)">3</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="1100" y="181.350586" transform="rotate(-0 1100 181.350586)">tile bin</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="1100" y="207.1725" transform="rotate(-0 1100 207.1725)">walk the region list</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="1100" y="223.249375" transform="rotate(-0 1100 223.249375)">per tile, build the chunk</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="1100" y="239.1725" transform="rotate(-0 1100 239.1725)">list, head kept in a register</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #ffffff" x="1082" y="413.335449" transform="rotate(-0 1082 413.335449)">4</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="1100" y="415.350586" transform="rotate(-0 1100 415.350586)">write ICB</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="1100" y="439.21375" transform="rotate(-0 1100 439.21375)">count the dirty and the clean tiles,</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="1100" y="457.480469" transform="rotate(-0 1100 457.480469)">write the two indirect buffers</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="905" y="570.060547" transform="rotate(-0 905 570.060547)">indirect draw</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #d25b53" x="905" y="589.475469" transform="rotate(-0 905 589.475469)">dirty tiles</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="905" y="610.945938" transform="rotate(-0 905 610.945938)">re-shade every tile</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="905" y="626.908125" transform="rotate(-0 905 626.908125)">that changed this frame</text>
+   </g>
+   <g id="text_29">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="1195" y="570.060547" transform="rotate(-0 1195 570.060547)">indirect draw</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #2f9e63" x="1195" y="589.242813" transform="rotate(-0 1195 589.242813)">clean tiles (optional)</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="1195" y="610.908125" transform="rotate(-0 1195 610.908125)">redraw the unchanged tiles</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="1195" y="627.19043" transform="rotate(-0 1195 627.19043)">from the cache</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p35d2473fbe">
+   <rect x="0" y="0" width="1440" height="680"/>
+  </clipPath>
+ </defs>
 </svg>

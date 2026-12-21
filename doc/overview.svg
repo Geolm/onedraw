@@ -1,97 +1,916 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 840" width="1280" height="840" role="img">
-<rect x="0" y="0" width="1280" height="840" rx="16" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="640.0" y="42.0" font-size="20" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">How onedraw works</text>
-<text x="640.0" y="68.0" font-size="13.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">a flat command list becomes per-tile lists, then per-tile fragments</text>
-<rect x="60.0" y="110.0" width="560.0" height="300.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="340.0" y="136.0" font-size="15" fill="#7B72E3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">1 · CPU writes draw commands</text>
-<rect x="110.0" y="168.0" width="460.0" height="218.0" rx="10" fill="white" stroke="#1E293B" stroke-width="1.8"/>
-<text x="340.0" y="196.0" font-size="13" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">command ring buffer (double-buffered)</text>
-<rect x="140.0" y="212.0" width="400.0" height="28.0" rx="14.0" fill="#DBEAFE" stroke="#3D6BD1" stroke-width="1.6"/>
-<text x="340.0" y="230.5" font-size="12.5" fill="#3D6BD1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#0 box</text>
-<rect x="140.0" y="245.0" width="400.0" height="28.0" rx="14.0" fill="#E9E6FB" stroke="#7B72E3" stroke-width="1.6"/>
-<text x="340.0" y="263.5" font-size="12.5" fill="#7B72E3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#1 text</text>
-<rect x="140.0" y="278.0" width="400.0" height="28.0" rx="14.0" fill="#D7F0E2" stroke="#2F9E63" stroke-width="1.6"/>
-<text x="340.0" y="296.5" font-size="12.5" fill="#2F9E63" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#2 disc</text>
-<rect x="140.0" y="311.0" width="400.0" height="28.0" rx="14.0" fill="#D6F0ED" stroke="#2A9D8F" stroke-width="1.6"/>
-<text x="340.0" y="329.5" font-size="12.5" fill="#2A9D8F" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#3 ellipse</text>
-<rect x="140.0" y="344.0" width="400.0" height="28.0" rx="14.0" fill="#EEF1F5" stroke="#64748B" stroke-width="1.6"/>
-<text x="340.0" y="362.5" font-size="12.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#4 quad</text>
-<rect x="660.0" y="110.0" width="560.0" height="300.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="940.0" y="136.0" font-size="15" fill="#3D6BD1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">2 · build per-tile lists</text>
-<rect x="801.0" y="169.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="827.0" y="169.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="853.0" y="169.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="879.0" y="169.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="905.0" y="169.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="931.0" y="169.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="801.0" y="195.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="827.0" y="195.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<circle cx="839.0" cy="207.0" r="4" fill="#3D6BD1"/>
-<rect x="853.0" y="195.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<circle cx="865.0" cy="207.0" r="4" fill="#3D6BD1"/>
-<rect x="879.0" y="195.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="905.0" y="195.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="931.0" y="195.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="801.0" y="221.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="827.0" y="221.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="853.0" y="221.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="879.0" y="221.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="905.0" y="221.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<circle cx="917.0" cy="233.0" r="4" fill="#3D6BD1"/>
-<rect x="931.0" y="221.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="801.0" y="247.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="827.0" y="247.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<circle cx="839.0" cy="259.0" r="4" fill="#3D6BD1"/>
-<rect x="853.0" y="247.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="879.0" y="247.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<circle cx="891.0" cy="259.0" r="4" fill="#3D6BD1"/>
-<rect x="905.0" y="247.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="931.0" y="247.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="801.0" y="273.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="827.0" y="273.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="853.0" y="273.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="879.0" y="273.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="905.0" y="273.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="931.0" y="273.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<circle cx="943.0" cy="285.0" r="4" fill="#3D6BD1"/>
-<rect x="801.0" y="299.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="827.0" y="299.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="853.0" y="299.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="879.0" y="299.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<circle cx="891.0" cy="311.0" r="4" fill="#3D6BD1"/>
-<rect x="905.0" y="299.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<rect x="931.0" y="299.0" width="24.0" height="24.0" rx="2" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
-<text x="878.0" y="342.0" font-size="12.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">each tile holds only the commands that touch it</text>
-<line x1="622.0" y1="260.0" x2="658.0" y2="260.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="658.0,260.0 651.7,263.0 651.7,257.0" fill="#1E293B"/>
-<text x="640.0" y="246.0" font-size="12" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">GPU compute</text>
-<rect x="60.0" y="440.0" width="560.0" height="330.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="340.0" y="466.0" font-size="15" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">why per-tile lookup matters</text>
-<text x="100.0" y="492.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">Without it, every fragment would test</text>
-<text x="100.0" y="512.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">every command against its pixel.</text>
-<text x="100.0" y="556.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">With it, a fragment only evaluates the</text>
-<text x="100.0" y="576.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">handful of commands that actually</text>
-<text x="100.0" y="596.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">reach its 16×16 tile — so expensive</text>
-<text x="100.0" y="616.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">SDFs are computed only where needed.</text>
-<rect x="660.0" y="440.0" width="560.0" height="330.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="940.0" y="466.0" font-size="15" fill="#2F9E63" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">3 · rasterize the per-tile list</text>
-<rect x="700.0" y="500.0" width="150.0" height="150.0" rx="4" fill="white" stroke="#1E293B" stroke-width="1.8"/>
-<circle cx="760" cy="570" r="34" fill="#D7F0E2" stroke="#2F9E63" stroke-width="2"/>
-<rect x="780.0" y="590.0" width="70.0" height="55.0" rx="2" fill="#DBEAFE" stroke="#3D6BD1" stroke-width="2"/>
-<rect x="800.0" y="648.0" width="110.0" height="6.0" rx="2" fill="#DD8500"/>
-<text x="912.0" y="512.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">node_chunk (16 B)</text>
-<text x="912.0" y="528.0" font-size="11" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">6 command slots + next link</text>
-<rect x="908.0" y="536.0" width="240.0" height="26.0" rx="13.0" fill="#D7F0E2" stroke="#2F9E63" stroke-width="1.6"/>
-<text x="1028.0" y="553.5" font-size="12.5" fill="#2F9E63" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#0 disc</text>
-<rect x="908.0" y="566.0" width="240.0" height="26.0" rx="13.0" fill="#D6F0ED" stroke="#2A9D8F" stroke-width="1.6"/>
-<text x="1028.0" y="583.5" font-size="12.5" fill="#2A9D8F" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#1 ellipse</text>
-<rect x="908.0" y="596.0" width="240.0" height="26.0" rx="13.0" fill="#DBEAFE" stroke="#3D6BD1" stroke-width="1.6"/>
-<text x="1028.0" y="613.5" font-size="12.5" fill="#3D6BD1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">#2 box</text>
-<circle cx="1028" cy="632" r="3" fill="#64748B"/>
-<text x="1030.0" y="626.0" font-size="11" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">next</text>
-<text x="908.0" y="664.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">SDFs evaluated in order · alpha blended · group ops</text>
-<line x1="940.0" y1="412.0" x2="940.0" y2="438.0" stroke="#1E293B" stroke-width="2.2"/>
-<polygon points="940.0,438.0 937.0,431.7 943.0,431.7" fill="#1E293B"/>
-<text x="952.0" y="422.0" font-size="12" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">one indirect draw of active tiles</text>
-<text x="952.0" y="436.0" font-size="11" fill="#64748B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">(a second one redraws cached tiles when the cache is on)</text>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1280px" height="860px" viewBox="0 0 1280 860" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T15:51:15.357416</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 860 
+L 1280 860 
+L 1280 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15 1 
+L 1265 1 
+Q 1279 1 1279 15 
+L 1279 845 
+Q 1279 859 1265 859 
+L 15 859 
+Q 1 859 1 845 
+L 1 15 
+Q 1 1 15 1 
+z
+" clip-path="url(#p1bff671025)" style="fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 72 112 
+L 608 112 
+Q 620 112 620 124 
+L 620 408 
+Q 620 420 608 420 
+L 72 420 
+Q 60 420 60 408 
+L 60 124 
+Q 60 112 72 112 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 672 112 
+L 1208 112 
+Q 1220 112 1220 124 
+L 1220 408 
+Q 1220 420 1208 420 
+L 672 420 
+Q 660 420 660 408 
+L 660 124 
+Q 660 112 672 112 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 72 460 
+L 608 460 
+Q 620 460 620 472 
+L 620 768 
+Q 620 780 608 780 
+L 72 780 
+Q 60 780 60 768 
+L 60 472 
+Q 60 460 72 460 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 672 460 
+L 1208 460 
+Q 1220 460 1220 472 
+L 1220 768 
+Q 1220 780 1208 780 
+L 672 780 
+Q 660 780 660 768 
+L 660 472 
+Q 660 460 672 460 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 116 164 
+L 564 164 
+Q 576 164 576 176 
+L 576 368 
+Q 576 380 564 380 
+L 116 380 
+Q 104 380 104 368 
+L 104 176 
+Q 104 164 116 164 
+z
+" clip-path="url(#p1bff671025)" style="fill: #ffffff; stroke: #1e293b; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 153 214 
+L 527 214 
+Q 540 214 540 227 
+L 540 227 
+Q 540 240 527 240 
+L 153 240 
+Q 140 240 140 227 
+L 140 227 
+Q 140 214 153 214 
+z
+" clip-path="url(#p1bff671025)" style="fill: #dbeafe; stroke: #3d6bd1; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 153 245 
+L 527 245 
+Q 540 245 540 258 
+L 540 258 
+Q 540 271 527 271 
+L 153 271 
+Q 140 271 140 258 
+L 140 258 
+Q 140 245 153 245 
+z
+" clip-path="url(#p1bff671025)" style="fill: #e9e6fb; stroke: #7b72e3; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 153 276 
+L 527 276 
+Q 540 276 540 289 
+L 540 289 
+Q 540 302 527 302 
+L 153 302 
+Q 140 302 140 289 
+L 140 289 
+Q 140 276 153 276 
+z
+" clip-path="url(#p1bff671025)" style="fill: #d7f0e2; stroke: #2f9e63; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 153 307 
+L 527 307 
+Q 540 307 540 320 
+L 540 320 
+Q 540 333 527 333 
+L 153 333 
+Q 140 333 140 320 
+L 140 320 
+Q 140 307 153 307 
+z
+" clip-path="url(#p1bff671025)" style="fill: #d6f0ed; stroke: #2a9d8f; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 153 338 
+L 527 338 
+Q 540 338 540 351 
+L 540 351 
+Q 540 364 527 364 
+L 153 364 
+Q 140 364 140 351 
+L 140 351 
+Q 140 338 153 338 
+z
+" clip-path="url(#p1bff671025)" style="fill: #eef1f5; stroke: #64748b; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 803.5 171 
+L 823.5 171 
+Q 826 171 826 173.5 
+L 826 193.5 
+Q 826 196 823.5 196 
+L 803.5 196 
+Q 801 196 801 193.5 
+L 801 173.5 
+Q 801 171 803.5 171 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 830.5 171 
+L 850.5 171 
+Q 853 171 853 173.5 
+L 853 193.5 
+Q 853 196 850.5 196 
+L 830.5 196 
+Q 828 196 828 193.5 
+L 828 173.5 
+Q 828 171 830.5 171 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 857.5 171 
+L 877.5 171 
+Q 880 171 880 173.5 
+L 880 193.5 
+Q 880 196 877.5 196 
+L 857.5 196 
+Q 855 196 855 193.5 
+L 855 173.5 
+Q 855 171 857.5 171 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 884.5 171 
+L 904.5 171 
+Q 907 171 907 173.5 
+L 907 193.5 
+Q 907 196 904.5 196 
+L 884.5 196 
+Q 882 196 882 193.5 
+L 882 173.5 
+Q 882 171 884.5 171 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 911.5 171 
+L 931.5 171 
+Q 934 171 934 173.5 
+L 934 193.5 
+Q 934 196 931.5 196 
+L 911.5 196 
+Q 909 196 909 193.5 
+L 909 173.5 
+Q 909 171 911.5 171 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 938.5 171 
+L 958.5 171 
+Q 961 171 961 173.5 
+L 961 193.5 
+Q 961 196 958.5 196 
+L 938.5 196 
+Q 936 196 936 193.5 
+L 936 173.5 
+Q 936 171 938.5 171 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 803.5 198 
+L 823.5 198 
+Q 826 198 826 200.5 
+L 826 220.5 
+Q 826 223 823.5 223 
+L 803.5 223 
+Q 801 223 801 220.5 
+L 801 200.5 
+Q 801 198 803.5 198 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 830.5 198 
+L 850.5 198 
+Q 853 198 853 200.5 
+L 853 220.5 
+Q 853 223 850.5 223 
+L 830.5 223 
+Q 828 223 828 220.5 
+L 828 200.5 
+Q 828 198 830.5 198 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 857.5 198 
+L 877.5 198 
+Q 880 198 880 200.5 
+L 880 220.5 
+Q 880 223 877.5 223 
+L 857.5 223 
+Q 855 223 855 220.5 
+L 855 200.5 
+Q 855 198 857.5 198 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 884.5 198 
+L 904.5 198 
+Q 907 198 907 200.5 
+L 907 220.5 
+Q 907 223 904.5 223 
+L 884.5 223 
+Q 882 223 882 220.5 
+L 882 200.5 
+Q 882 198 884.5 198 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 911.5 198 
+L 931.5 198 
+Q 934 198 934 200.5 
+L 934 220.5 
+Q 934 223 931.5 223 
+L 911.5 223 
+Q 909 223 909 220.5 
+L 909 200.5 
+Q 909 198 911.5 198 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 938.5 198 
+L 958.5 198 
+Q 961 198 961 200.5 
+L 961 220.5 
+Q 961 223 958.5 223 
+L 938.5 223 
+Q 936 223 936 220.5 
+L 936 200.5 
+Q 936 198 938.5 198 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 803.5 225 
+L 823.5 225 
+Q 826 225 826 227.5 
+L 826 247.5 
+Q 826 250 823.5 250 
+L 803.5 250 
+Q 801 250 801 247.5 
+L 801 227.5 
+Q 801 225 803.5 225 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 830.5 225 
+L 850.5 225 
+Q 853 225 853 227.5 
+L 853 247.5 
+Q 853 250 850.5 250 
+L 830.5 250 
+Q 828 250 828 247.5 
+L 828 227.5 
+Q 828 225 830.5 225 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 857.5 225 
+L 877.5 225 
+Q 880 225 880 227.5 
+L 880 247.5 
+Q 880 250 877.5 250 
+L 857.5 250 
+Q 855 250 855 247.5 
+L 855 227.5 
+Q 855 225 857.5 225 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_28">
+    <path d="M 884.5 225 
+L 904.5 225 
+Q 907 225 907 227.5 
+L 907 247.5 
+Q 907 250 904.5 250 
+L 884.5 250 
+Q 882 250 882 247.5 
+L 882 227.5 
+Q 882 225 884.5 225 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 911.5 225 
+L 931.5 225 
+Q 934 225 934 227.5 
+L 934 247.5 
+Q 934 250 931.5 250 
+L 911.5 250 
+Q 909 250 909 247.5 
+L 909 227.5 
+Q 909 225 911.5 225 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_30">
+    <path d="M 938.5 225 
+L 958.5 225 
+Q 961 225 961 227.5 
+L 961 247.5 
+Q 961 250 958.5 250 
+L 938.5 250 
+Q 936 250 936 247.5 
+L 936 227.5 
+Q 936 225 938.5 225 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 803.5 252 
+L 823.5 252 
+Q 826 252 826 254.5 
+L 826 274.5 
+Q 826 277 823.5 277 
+L 803.5 277 
+Q 801 277 801 274.5 
+L 801 254.5 
+Q 801 252 803.5 252 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_32">
+    <path d="M 830.5 252 
+L 850.5 252 
+Q 853 252 853 254.5 
+L 853 274.5 
+Q 853 277 850.5 277 
+L 830.5 277 
+Q 828 277 828 274.5 
+L 828 254.5 
+Q 828 252 830.5 252 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_33">
+    <path d="M 857.5 252 
+L 877.5 252 
+Q 880 252 880 254.5 
+L 880 274.5 
+Q 880 277 877.5 277 
+L 857.5 277 
+Q 855 277 855 274.5 
+L 855 254.5 
+Q 855 252 857.5 252 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_34">
+    <path d="M 884.5 252 
+L 904.5 252 
+Q 907 252 907 254.5 
+L 907 274.5 
+Q 907 277 904.5 277 
+L 884.5 277 
+Q 882 277 882 274.5 
+L 882 254.5 
+Q 882 252 884.5 252 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_35">
+    <path d="M 911.5 252 
+L 931.5 252 
+Q 934 252 934 254.5 
+L 934 274.5 
+Q 934 277 931.5 277 
+L 911.5 277 
+Q 909 277 909 274.5 
+L 909 254.5 
+Q 909 252 911.5 252 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_36">
+    <path d="M 938.5 252 
+L 958.5 252 
+Q 961 252 961 254.5 
+L 961 274.5 
+Q 961 277 958.5 277 
+L 938.5 277 
+Q 936 277 936 274.5 
+L 936 254.5 
+Q 936 252 938.5 252 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_37">
+    <path d="M 803.5 279 
+L 823.5 279 
+Q 826 279 826 281.5 
+L 826 301.5 
+Q 826 304 823.5 304 
+L 803.5 304 
+Q 801 304 801 301.5 
+L 801 281.5 
+Q 801 279 803.5 279 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_38">
+    <path d="M 830.5 279 
+L 850.5 279 
+Q 853 279 853 281.5 
+L 853 301.5 
+Q 853 304 850.5 304 
+L 830.5 304 
+Q 828 304 828 301.5 
+L 828 281.5 
+Q 828 279 830.5 279 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_39">
+    <path d="M 857.5 279 
+L 877.5 279 
+Q 880 279 880 281.5 
+L 880 301.5 
+Q 880 304 877.5 304 
+L 857.5 304 
+Q 855 304 855 301.5 
+L 855 281.5 
+Q 855 279 857.5 279 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_40">
+    <path d="M 884.5 279 
+L 904.5 279 
+Q 907 279 907 281.5 
+L 907 301.5 
+Q 907 304 904.5 304 
+L 884.5 304 
+Q 882 304 882 301.5 
+L 882 281.5 
+Q 882 279 884.5 279 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_41">
+    <path d="M 911.5 279 
+L 931.5 279 
+Q 934 279 934 281.5 
+L 934 301.5 
+Q 934 304 931.5 304 
+L 911.5 304 
+Q 909 304 909 301.5 
+L 909 281.5 
+Q 909 279 911.5 279 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_42">
+    <path d="M 938.5 279 
+L 958.5 279 
+Q 961 279 961 281.5 
+L 961 301.5 
+Q 961 304 958.5 304 
+L 938.5 304 
+Q 936 304 936 301.5 
+L 936 281.5 
+Q 936 279 938.5 279 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_43">
+    <path d="M 803.5 306 
+L 823.5 306 
+Q 826 306 826 308.5 
+L 826 328.5 
+Q 826 331 823.5 331 
+L 803.5 331 
+Q 801 331 801 328.5 
+L 801 308.5 
+Q 801 306 803.5 306 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_44">
+    <path d="M 830.5 306 
+L 850.5 306 
+Q 853 306 853 308.5 
+L 853 328.5 
+Q 853 331 850.5 331 
+L 830.5 331 
+Q 828 331 828 328.5 
+L 828 308.5 
+Q 828 306 830.5 306 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_45">
+    <path d="M 857.5 306 
+L 877.5 306 
+Q 880 306 880 308.5 
+L 880 328.5 
+Q 880 331 877.5 331 
+L 857.5 331 
+Q 855 331 855 328.5 
+L 855 308.5 
+Q 855 306 857.5 306 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_46">
+    <path d="M 884.5 306 
+L 904.5 306 
+Q 907 306 907 308.5 
+L 907 328.5 
+Q 907 331 904.5 331 
+L 884.5 331 
+Q 882 331 882 328.5 
+L 882 308.5 
+Q 882 306 884.5 306 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_47">
+    <path d="M 911.5 306 
+L 931.5 306 
+Q 934 306 934 308.5 
+L 934 328.5 
+Q 934 331 931.5 331 
+L 911.5 331 
+Q 909 331 909 328.5 
+L 909 308.5 
+Q 909 306 911.5 306 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_48">
+    <path d="M 938.5 306 
+L 958.5 306 
+Q 961 306 961 308.5 
+L 961 328.5 
+Q 961 331 958.5 331 
+L 938.5 331 
+Q 936 331 936 328.5 
+L 936 308.5 
+Q 936 306 938.5 306 
+z
+" clip-path="url(#p1bff671025)" style="fill: #f1f5f9; stroke: #cbd5e1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_49">
+    <path d="M 704 512 
+L 846 512 
+Q 850 512 850 516 
+L 850 658 
+Q 850 662 846 662 
+L 704 662 
+Q 700 662 700 658 
+L 700 516 
+Q 700 512 704 512 
+z
+" clip-path="url(#p1bff671025)" style="fill: #ffffff; stroke: #1e293b; stroke-width: 1.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_50">
+    <path d="M 784 600 
+L 846 600 
+Q 848 600 848 602 
+L 848 650 
+Q 848 652 846 652 
+L 784 652 
+Q 782 652 782 650 
+L 782 602 
+Q 782 600 784 600 
+z
+" clip-path="url(#p1bff671025)" style="fill: #dbeafe; stroke: #3d6bd1; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_51">
+    <path d="M 921 550 
+L 1139 550 
+Q 1152 550 1152 563 
+L 1152 563 
+Q 1152 576 1139 576 
+L 921 576 
+Q 908 576 908 563 
+L 908 563 
+Q 908 550 921 550 
+z
+" clip-path="url(#p1bff671025)" style="fill: #d7f0e2; stroke: #2f9e63; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_52">
+    <path d="M 921 581 
+L 1139 581 
+Q 1152 581 1152 594 
+L 1152 594 
+Q 1152 607 1139 607 
+L 921 607 
+Q 908 607 908 594 
+L 908 594 
+Q 908 581 921 581 
+z
+" clip-path="url(#p1bff671025)" style="fill: #d6f0ed; stroke: #2a9d8f; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_53">
+    <path d="M 921 612 
+L 1139 612 
+Q 1152 612 1152 625 
+L 1152 625 
+Q 1152 638 1139 638 
+L 921 638 
+Q 908 638 908 625 
+L 908 625 
+Q 908 612 921 612 
+z
+" clip-path="url(#p1bff671025)" style="fill: #dbeafe; stroke: #3d6bd1; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_54">
+    <path d="M 840.5 206.3 
+C 841.613853 206.3 842.682235 206.742538 843.469848 207.530152 
+C 844.257462 208.317765 844.7 209.386147 844.7 210.5 
+C 844.7 211.613853 844.257462 212.682235 843.469848 213.469848 
+C 842.682235 214.257462 841.613853 214.7 840.5 214.7 
+C 839.386147 214.7 838.317765 214.257462 837.530152 213.469848 
+C 836.742538 212.682235 836.3 211.613853 836.3 210.5 
+C 836.3 209.386147 836.742538 208.317765 837.530152 207.530152 
+C 838.317765 206.742538 839.386147 206.3 840.5 206.3 
+z
+" clip-path="url(#p1bff671025)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_55">
+    <path d="M 867.5 206.3 
+C 868.613853 206.3 869.682235 206.742538 870.469848 207.530152 
+C 871.257462 208.317765 871.7 209.386147 871.7 210.5 
+C 871.7 211.613853 871.257462 212.682235 870.469848 213.469848 
+C 869.682235 214.257462 868.613853 214.7 867.5 214.7 
+C 866.386147 214.7 865.317765 214.257462 864.530152 213.469848 
+C 863.742538 212.682235 863.3 211.613853 863.3 210.5 
+C 863.3 209.386147 863.742538 208.317765 864.530152 207.530152 
+C 865.317765 206.742538 866.386147 206.3 867.5 206.3 
+z
+" clip-path="url(#p1bff671025)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_56">
+    <path d="M 921.5 233.3 
+C 922.613853 233.3 923.682235 233.742538 924.469848 234.530152 
+C 925.257462 235.317765 925.7 236.386147 925.7 237.5 
+C 925.7 238.613853 925.257462 239.682235 924.469848 240.469848 
+C 923.682235 241.257462 922.613853 241.7 921.5 241.7 
+C 920.386147 241.7 919.317765 241.257462 918.530152 240.469848 
+C 917.742538 239.682235 917.3 238.613853 917.3 237.5 
+C 917.3 236.386147 917.742538 235.317765 918.530152 234.530152 
+C 919.317765 233.742538 920.386147 233.3 921.5 233.3 
+z
+" clip-path="url(#p1bff671025)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_57">
+    <path d="M 840.5 260.3 
+C 841.613853 260.3 842.682235 260.742538 843.469848 261.530152 
+C 844.257462 262.317765 844.7 263.386147 844.7 264.5 
+C 844.7 265.613853 844.257462 266.682235 843.469848 267.469848 
+C 842.682235 268.257462 841.613853 268.7 840.5 268.7 
+C 839.386147 268.7 838.317765 268.257462 837.530152 267.469848 
+C 836.742538 266.682235 836.3 265.613853 836.3 264.5 
+C 836.3 263.386147 836.742538 262.317765 837.530152 261.530152 
+C 838.317765 260.742538 839.386147 260.3 840.5 260.3 
+z
+" clip-path="url(#p1bff671025)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_58">
+    <path d="M 894.5 260.3 
+C 895.613853 260.3 896.682235 260.742538 897.469848 261.530152 
+C 898.257462 262.317765 898.7 263.386147 898.7 264.5 
+C 898.7 265.613853 898.257462 266.682235 897.469848 267.469848 
+C 896.682235 268.257462 895.613853 268.7 894.5 268.7 
+C 893.386147 268.7 892.317765 268.257462 891.530152 267.469848 
+C 890.742538 266.682235 890.3 265.613853 890.3 264.5 
+C 890.3 263.386147 890.742538 262.317765 891.530152 261.530152 
+C 892.317765 260.742538 893.386147 260.3 894.5 260.3 
+z
+" clip-path="url(#p1bff671025)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_59">
+    <path d="M 948.5 287.3 
+C 949.613853 287.3 950.682235 287.742538 951.469848 288.530152 
+C 952.257462 289.317765 952.7 290.386147 952.7 291.5 
+C 952.7 292.613853 952.257462 293.682235 951.469848 294.469848 
+C 950.682235 295.257462 949.613853 295.7 948.5 295.7 
+C 947.386147 295.7 946.317765 295.257462 945.530152 294.469848 
+C 944.742538 293.682235 944.3 292.613853 944.3 291.5 
+C 944.3 290.386147 944.742538 289.317765 945.530152 288.530152 
+C 946.317765 287.742538 947.386147 287.3 948.5 287.3 
+z
+" clip-path="url(#p1bff671025)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_60">
+    <path d="M 894.5 314.3 
+C 895.613853 314.3 896.682235 314.742538 897.469848 315.530152 
+C 898.257462 316.317765 898.7 317.386147 898.7 318.5 
+C 898.7 319.613853 898.257462 320.682235 897.469848 321.469848 
+C 896.682235 322.257462 895.613853 322.7 894.5 322.7 
+C 893.386147 322.7 892.317765 322.257462 891.530152 321.469848 
+C 890.742538 320.682235 890.3 319.613853 890.3 318.5 
+C 890.3 317.386147 890.742538 316.317765 891.530152 315.530152 
+C 892.317765 314.742538 893.386147 314.3 894.5 314.3 
+z
+" clip-path="url(#p1bff671025)" style="fill: #3d6bd1"/>
+   </g>
+   <g id="patch_61">
+    <path d="M 760 544 
+C 769.016905 544 777.665716 547.582454 784.041631 553.958369 
+C 790.417546 560.334284 794 568.983095 794 578 
+C 794 587.016905 790.417546 595.665716 784.041631 602.041631 
+C 777.665716 608.417546 769.016905 612 760 612 
+C 750.983095 612 742.334284 608.417546 735.958369 602.041631 
+C 729.582454 595.665716 726 587.016905 726 578 
+C 726 568.983095 729.582454 560.334284 735.958369 553.958369 
+C 742.334284 547.582454 750.983095 544 760 544 
+z
+" clip-path="url(#p1bff671025)" style="fill: #d7f0e2; stroke: #2f9e63; stroke-width: 2.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_62">
+    <path d="M 622 262 
+Q 639 262 653.540325 262 
+" clip-path="url(#p1bff671025)" style="fill: none; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 644.900325 257.68 
+L 653.540325 262 
+L 644.900325 266.32 
+z
+" clip-path="url(#p1bff671025)" style="fill: #1e293b; stroke: #1e293b; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 20px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="640" y="49.800781" transform="rotate(-0 640 49.800781)">How onedraw works</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="640" y="75.569062" transform="rotate(-0 640 75.569062)">a flat command list becomes per-tile lists, then per-tile fragments</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #7b72e3" x="84" y="144.350586" transform="rotate(-0 84 144.350586)">1 · CPU writes draw commands</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="340" y="195.326172" transform="rotate(-0 340 195.326172)">command ring buffer (double-buffered)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #3d6bd1" x="340" y="231.125488" transform="rotate(-0 340 231.125488)">#0 box</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #7b72e3" x="340" y="262.125488" transform="rotate(-0 340 262.125488)">#1 text</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #2f9e63" x="340" y="293.125488" transform="rotate(-0 340 293.125488)">#2 disc</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #2a9d8f" x="340" y="323.87793" transform="rotate(-0 340 323.87793)">#3 ellipse</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="340" y="354.869141" transform="rotate(-0 340 354.869141)">#4 quad</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #3d6bd1" x="684" y="144.053516" transform="rotate(-0 684 144.053516)">2 · build per-tile lists</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="878" y="349.21375" transform="rotate(-0 878 349.21375)">each tile holds only the commands that touch it</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="878" y="378.945938" transform="rotate(-0 878 378.945938)">then one indirect draw shades the dirty tiles</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="878" y="395.729688" transform="rotate(-0 878 395.729688)">(a second one redraws cached tiles when the cache is on)</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="640" y="247.113984" transform="rotate(-0 640 247.113984)">GPU compute</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="492.010156" transform="rotate(-0 84 492.010156)">why per-tile lookup matters</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="525.70125" transform="rotate(-0 84 525.70125)">Without it, every fragment would test</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="547.70125" transform="rotate(-0 84 547.70125)">every command against its pixel.</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="595.70125" transform="rotate(-0 84 595.70125)">With it, a fragment only evaluates the</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="617.749375" transform="rotate(-0 84 617.749375)">handful of commands that actually</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="639.790938" transform="rotate(-0 84 639.790938)">reach its 16x16 tile — so expensive</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="661.749375" transform="rotate(-0 84 661.749375)">SDFs are computed only where needed.</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #2f9e63" x="684" y="492.053516" transform="rotate(-0 684 492.053516)">3 · rasterize the per-tile list</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="912" y="527.480469" transform="rotate(-0 912 527.480469)">node_chunk</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 11px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="912" y="543.002656" transform="rotate(-0 912 543.002656)">(16 B · 6 slots + link)</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #2f9e63" x="1030" y="567.125488" transform="rotate(-0 1030 567.125488)">#0 disc</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #2a9d8f" x="1030" y="597.87793" transform="rotate(-0 1030 597.87793)">#1 ellipse</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #3d6bd1" x="1030" y="629.125488" transform="rotate(-0 1030 629.125488)">#2 box</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="908" y="703.113984" transform="rotate(-0 908 703.113984)">SDFs evaluated in order · alpha blended</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 11.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #64748b" x="908" y="720.040313" transform="rotate(-0 908 720.040313)">· groups fold with min / smoothmin</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1bff671025">
+   <rect x="0" y="0" width="1280" height="860"/>
+  </clipPath>
+ </defs>
 </svg>

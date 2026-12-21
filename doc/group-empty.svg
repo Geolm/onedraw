@@ -1,35 +1,239 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img">
-<rect x="0" y="0" width="1120" height="600" rx="16" fill="white" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="560.0" y="42.0" font-size="20" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">Empty groups are cleaned per tile</text>
-<text x="560.0" y="68.0" font-size="13.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="normal">if no group shape reaches a tile, the begin/end pair is removed</text>
-<rect x="60.0" y="120.0" width="560.0" height="170.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="84.0" y="152.0" font-size="14" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">tile A · group reaches it</text>
-<rect x="84.0" y="180.0" width="110.0" height="34.0" rx="17.0" fill="#E9E6FB" stroke="#7B72E3" stroke-width="1.6"/>
-<text x="139.0" y="201.5" font-size="12.5" fill="#7B72E3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">begin</text>
-<rect x="206.0" y="180.0" width="110.0" height="34.0" rx="17.0" fill="#D7F0E2" stroke="#2F9E63" stroke-width="1.6"/>
-<text x="261.0" y="201.5" font-size="12.5" fill="#2F9E63" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">disc</text>
-<rect x="328.0" y="180.0" width="110.0" height="34.0" rx="17.0" fill="#DBEAFE" stroke="#3D6BD1" stroke-width="1.6"/>
-<text x="383.0" y="201.5" font-size="12.5" fill="#3D6BD1" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">box</text>
-<rect x="450.0" y="180.0" width="110.0" height="34.0" rx="17.0" fill="#E9E6FB" stroke="#7B72E3" stroke-width="1.6"/>
-<text x="505.0" y="201.5" font-size="12.5" fill="#7B72E3" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">end</text>
-<text x="540.0" y="252.0" font-size="13" fill="#2F9E63" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-weight="bold">kept (group has geometry)</text>
-<rect x="60.0" y="320.0" width="560.0" height="170.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="84.0" y="352.0" font-size="14" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="bold">tile B · group does not reach it</text>
-<rect x="84.0" y="380.0" width="110.0" height="34.0" rx="17.0" fill="#EEF1F5" stroke="#64748B" stroke-width="1.6"/>
-<text x="139.0" y="401.5" font-size="12.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">begin</text>
-<line x1="84.0" y1="414.0" x2="194.0" y2="380.0" stroke="#D25B53" stroke-width="2"/>
-<rect x="206.0" y="380.0" width="110.0" height="34.0" rx="17.0" fill="#EEF1F5" stroke="#64748B" stroke-width="1.6"/>
-<text x="261.0" y="401.5" font-size="12.5" fill="#64748B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">end</text>
-<line x1="206.0" y1="414.0" x2="316.0" y2="380.0" stroke="#D25B53" stroke-width="2"/>
-<text x="540.0" y="452.0" font-size="13" fill="#D25B53" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-weight="bold">begin/end dropped — nothing left to draw</text>
-<rect x="660.0" y="120.0" width="400.0" height="370.0" rx="12" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
-<text x="860.0" y="146.0" font-size="15" fill="#1E293B" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="bold">tile_bin walks the region list</text>
-<text x="690.0" y="180.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">in reverse order, tracking the</text>
-<text x="690.0" y="200.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">group's extra margin; the</text>
-<text x="690.0" y="220.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">begin/end pair is only emitted</text>
-<text x="690.0" y="240.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">once a primitive of the group</text>
-<text x="690.0" y="260.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">actually reaches the tile —</text>
-<text x="690.0" y="280.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">a group that wraps zero</text>
-<text x="690.0" y="300.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">primitives produces no nodes,</text>
-<text x="690.0" y="320.0" font-size="13.5" fill="#1E293B" text-anchor="start" font-family="Helvetica, Arial, sans-serif" font-weight="normal">no separate clean-up pass.</text>
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1120px" height="600px" viewBox="0 0 1120 600" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T15:51:15.407590</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 600 
+L 1120 600 
+L 1120 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15 1 
+L 1105 1 
+Q 1119 1 1119 15 
+L 1119 585 
+Q 1119 599 1105 599 
+L 15 599 
+Q 1 599 1 585 
+L 1 15 
+Q 1 1 15 1 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 72 120 
+L 608 120 
+Q 620 120 620 132 
+L 620 280 
+Q 620 292 608 292 
+L 72 292 
+Q 60 292 60 280 
+L 60 132 
+Q 60 120 72 120 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 72 322 
+L 608 322 
+Q 620 322 620 334 
+L 620 482 
+Q 620 494 608 494 
+L 72 494 
+Q 60 494 60 482 
+L 60 334 
+Q 60 322 72 322 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 672 120 
+L 1048 120 
+Q 1060 120 1060 132 
+L 1060 484 
+Q 1060 496 1048 496 
+L 672 496 
+Q 660 496 660 484 
+L 660 132 
+Q 660 120 672 120 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 101 178 
+L 179 178 
+Q 196 178 196 195 
+L 196 195 
+Q 196 212 179 212 
+L 101 212 
+Q 84 212 84 195 
+L 84 195 
+Q 84 178 101 178 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #e9e6fb; stroke: #7b72e3; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 227 178 
+L 305 178 
+Q 322 178 322 195 
+L 322 195 
+Q 322 212 305 212 
+L 227 212 
+Q 210 212 210 195 
+L 210 195 
+Q 210 178 227 178 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #d7f0e2; stroke: #2f9e63; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 353 178 
+L 431 178 
+Q 448 178 448 195 
+L 448 195 
+Q 448 212 431 212 
+L 353 212 
+Q 336 212 336 195 
+L 336 195 
+Q 336 178 353 178 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #dbeafe; stroke: #3d6bd1; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 479 178 
+L 557 178 
+Q 574 178 574 195 
+L 574 195 
+Q 574 212 557 212 
+L 479 212 
+Q 462 212 462 195 
+L 462 195 
+Q 462 178 479 178 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #e9e6fb; stroke: #7b72e3; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 101 380 
+L 179 380 
+Q 196 380 196 397 
+L 196 397 
+Q 196 414 179 414 
+L 101 414 
+Q 84 414 84 397 
+L 84 397 
+Q 84 380 101 380 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #eef1f5; stroke: #64748b; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 227 380 
+L 305 380 
+Q 322 380 322 397 
+L 322 397 
+Q 322 414 305 414 
+L 227 414 
+Q 210 414 210 397 
+L 210 397 
+Q 210 380 227 380 
+z
+" clip-path="url(#p7bfffdaf0f)" style="fill: #eef1f5; stroke: #64748b; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 94 408 
+L 186 384 
+" clip-path="url(#p7bfffdaf0f)" style="fill: none; stroke: #d25b53; stroke-width: 2.2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 220 408 
+L 312 384 
+" clip-path="url(#p7bfffdaf0f)" style="fill: none; stroke: #d25b53; stroke-width: 2.2; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 20px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #1e293b" x="560" y="49.321875" transform="rotate(-0 560 49.321875)">Empty groups are cleaned per tile</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="560" y="75.569062" transform="rotate(-0 560 75.569062)">if no group shape reaches a tile, the begin/end pair is removed</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="155.725312" transform="rotate(-0 84 155.725312)">tile A · group reaches it</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #7b72e3" x="140" y="198.826172" transform="rotate(-0 140 198.826172)">begin</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #2f9e63" x="266" y="199.125488" transform="rotate(-0 266 199.125488)">disc</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #3d6bd1" x="392" y="199.125488" transform="rotate(-0 392 199.125488)">box</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #7b72e3" x="518" y="199.125488" transform="rotate(-0 518 199.125488)">end</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #2f9e63" x="540" y="251.326172" transform="rotate(-0 540 251.326172)">kept (group has geometry)</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="84" y="357.725312" transform="rotate(-0 84 357.725312)">tile B · group does not reach it</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="140" y="400.826172" transform="rotate(-0 140 400.826172)">begin</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #64748b" x="266" y="401.125488" transform="rotate(-0 266 401.125488)">end</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #d25b53" x="540" y="455.326172" transform="rotate(-0 540 455.326172)">begin/end dropped — nothing left to draw</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="161.725312" transform="rotate(-0 690 161.725312)">tile_bin walks the region list</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="201.569062" transform="rotate(-0 690 201.569062)">in reverse order, tracking the</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="224.569062" transform="rotate(-0 690 224.569062)">group's extra margin; the begin/end</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="247.615469" transform="rotate(-0 690 247.615469)">pair is only emitted once a primitive</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="270.569062" transform="rotate(-0 690 270.569062)">of the group actually reaches the tile —</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="293.569062" transform="rotate(-0 690 293.569062)">a group that wraps zero primitives</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="316.655547" transform="rotate(-0 690 316.655547)">produces no nodes, no separate</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 13.5px; font-family: 'Helvetica', 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="690" y="339.655547" transform="rotate(-0 690 339.655547)">clean-up pass.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7bfffdaf0f">
+   <rect x="0" y="0" width="1120" height="600"/>
+  </clipPath>
+ </defs>
 </svg>

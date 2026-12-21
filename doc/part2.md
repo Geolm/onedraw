@@ -4,9 +4,9 @@
 
 Even though binning runs on the GPU, it is not free. Let's look at the raw numbers:
 
-* At 1440p the screen holds **160 × 90 = 14,400 tiles**
+* At 1280×720 the screen holds **80 × 45 = 3,600 tiles** (at 1440p: 160 × 90 = 14,400)
 * `onedraw` supports up to **65,536 draw commands**
-* In the worst case that is roughly **943 million** intersection tests
+* In the worst case that is roughly **236 million** intersection tests at 1280×720 (943 million at 1440p)
 
 A naïve command×tile pass could easily cost more than the actual rasterization. The two ideas below — quantized AABBs and hierarchical binning — keep the real work bounded.
 
